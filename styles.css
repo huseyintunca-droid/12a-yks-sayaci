@@ -1,0 +1,1641 @@
+/* ==========================================================================
+   YKS 2027 Gün Sayacı — ÖSYM Kurumsal Renk Paleti ve Tipografi Sistemi
+   Kaynak: https://www.osym.gov.tr/
+   ========================================================================== */
+
+:root {
+  /* ÖSYM Marka Renkleri */
+  --osym-primary: #F7A400;
+  --osym-primary-hover: #D18C02;
+  --osym-primary-deep: #E08B00;
+  --osym-primary-soft: #FFF6EE;
+  --osym-primary-track: #FCE2AE;
+  --osym-primary-text-dark: #C45A00;
+
+  --osym-secondary: #191D88;
+  --osym-secondary-hover: #14176C;
+  --osym-navy: #0E104B;
+  --osym-navy-deep: #050628;
+  --osym-navy-muted: #232563;
+  --osym-heading: #14176C;
+  --osym-body: #3E4073;
+  --osym-muted: #6B7280;
+  --osym-muted-alt: #818298;
+
+  /* Yüzeyler ve Kenarlıklar */
+  --surface-page: #F7F9FC;
+  --surface-card: #FFFFFF;
+  --surface-badge-blue: #E1E8FE;
+  --surface-icon: #ECF6FA;
+  --border-card: #CFDDE2;
+  --border-soft: #E6E7F3;
+  --border-divider: #E2E3F1;
+  --footer-text: #C1C1C1;
+  --footer-border: #272A68;
+  --footer-copyright: #8B8DBE;
+
+  /* Tipografi */
+  --font-heading: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-digital: 'Orbitron', 'Outfit', monospace;
+
+  /* Yarıçap & Gölgeler */
+  --radius-card: 15px;
+  --radius-btn: 10px;
+  --radius-pill: 999px;
+  --shadow-header: 0 2px 6px rgba(14, 16, 75, 0.07);
+  --shadow-card: 0 2px 10px rgba(42, 71, 113, 0.05);
+  --shadow-card-hover: 0 8px 24px rgba(14, 16, 75, 0.09);
+  --shadow-clock: 0 12px 30px rgba(5, 6, 40, 0.24);
+}
+
+/* Reset & Temel */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--osym-body);
+  background-color: var(--surface-page);
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(25, 29, 136, 0.04) 0%, transparent 40%),
+    radial-gradient(circle at 90% 15%, rgba(247, 164, 0, 0.06) 0%, transparent 38%);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  margin: 0;
+  font-family: var(--font-heading);
+  color: var(--osym-heading);
+  line-height: 1.25;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: var(--font-body);
+  cursor: pointer;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--osym-primary);
+  outline-offset: 2px;
+}
+
+/* ÖSYM Özel Kaydırma Çubuğu */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--osym-primary-track);
+  border-radius: 30px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--osym-primary);
+  border-radius: 30px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--osym-primary-hover);
+}
+
+/* ==========================================================================
+   Üst Kurumsal Başlık (İki Katmanlı ÖSYM Header — Ortalanmış Ana Başlık)
+   ========================================================================== */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-card);
+  border-bottom: 1px solid var(--border-divider);
+  box-shadow: var(--shadow-header);
+}
+
+.header-utility {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 24px;
+  font-size: 0.78rem;
+  color: var(--osym-muted);
+  border-bottom: 1px solid var(--border-divider);
+  background: #FAFBFD;
+}
+
+.utility-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  color: var(--osym-body);
+}
+
+.utility-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--osym-primary);
+  flex-shrink: 0;
+}
+
+.utility-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.live-date-text {
+  font-weight: 600;
+  color: var(--osym-heading);
+}
+
+.utility-divider {
+  width: 1px;
+  height: 12px;
+  background: var(--border-divider);
+}
+
+.utility-link {
+  color: var(--osym-secondary);
+  font-weight: 600;
+  transition: color 0.15s ease;
+}
+
+.utility-link:hover {
+  color: var(--osym-primary-hover);
+}
+
+.header-main-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 24px;
+}
+
+.header-spacer {
+  min-width: 0;
+}
+
+.brand-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.brand-emblem {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.brand-emblem svg {
+  width: 56px;
+  height: 56px;
+}
+
+.brand-title {
+  font-family: var(--font-heading);
+  font-size: 1.95rem;
+  font-weight: 800;
+  color: var(--osym-navy);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.brand-name-accent {
+  color: var(--osym-primary);
+}
+
+.header-cta-wrap {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.exam-date-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--osym-primary);
+  color: #FFFFFF;
+  font-family: var(--font-heading);
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(247, 164, 0, 0.28);
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.exam-date-pill:hover {
+  background: var(--osym-primary-hover);
+  transform: translateY(-1px);
+}
+
+.pill-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #FFFFFF;
+}
+
+/* ==========================================================================
+   Ana Grid Düzeni (Masaüstü: 3 sütun × 2 satır)
+   ========================================================================== */
+.dashboard-main {
+  flex: 1;
+  width: 100%;
+  max-width: 1460px;
+  margin: 0 auto;
+  padding: 24px 20px 32px;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) minmax(460px, 1.56fr) minmax(280px, 1fr);
+  grid-template-rows: auto auto;
+  grid-template-areas:
+    "motivation countdown dua"
+    "erasmus    countdown universities";
+  gap: 20px;
+  align-items: stretch;
+}
+
+.card-motivation {
+  grid-area: motivation;
+}
+
+.card-countdown {
+  grid-area: countdown;
+}
+
+.card-dua {
+  grid-area: dua;
+}
+
+.card-erasmus {
+  grid-area: erasmus;
+}
+
+.card-universities {
+  grid-area: universities;
+}
+
+/* ==========================================================================
+   Ortak Kart Yapısı
+   ========================================================================== */
+.card {
+  background: var(--surface-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.card:hover {
+  box-shadow: var(--shadow-card-hover);
+  border-color: #B8CED6;
+}
+
+.card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.card-title-group {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.icon-tile {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-btn);
+  background: var(--surface-icon);
+  color: var(--osym-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid #D9ECF4;
+}
+
+.icon-tile-amber {
+  background: var(--osym-primary-soft);
+  color: var(--osym-primary-text-dark);
+  border-color: #FFE2C4;
+}
+
+.card-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--osym-heading);
+  line-height: 1.2;
+}
+
+.date-pill {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  border-radius: 20px;
+  background: var(--surface-badge-blue);
+  color: var(--osym-secondary);
+}
+
+.subtitle-caption {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--osym-muted);
+}
+
+.card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Gün Değiştirme Kontrolleri (< Bugün >) */
+.day-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.day-btn {
+  height: 28px;
+  min-width: 28px;
+  padding: 0 7px;
+  border-radius: 8px;
+  border: 1px solid var(--border-soft);
+  background: #FFFFFF;
+  color: var(--osym-heading);
+  font-size: 0.9rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.day-btn:hover {
+  border-color: var(--osym-primary);
+  background: var(--osym-primary-soft);
+  color: var(--osym-primary-text-dark);
+}
+
+.day-btn-today {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0 8px;
+}
+
+/* ==========================================================================
+   Sol Üst: Günün Motivasyonu
+   ========================================================================== */
+.content-subtitle {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--osym-secondary);
+  margin-bottom: 8px;
+}
+
+.content-paragraph {
+  margin: 0 0 14px;
+  font-size: 0.9rem;
+  line-height: 1.62;
+  color: var(--osym-body);
+  flex: 1;
+}
+
+.focus-callout {
+  background: #F4F7FC;
+  border: 1px solid #DDE6F5;
+  border-left: 4px solid var(--osym-secondary);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-top: auto;
+}
+
+.focus-label {
+  display: inline-block;
+  font-family: var(--font-heading);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--osym-secondary);
+  margin-bottom: 2px;
+}
+
+.focus-text {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--osym-heading);
+  line-height: 1.45;
+}
+
+/* ==========================================================================
+   Sağ Üst: Günün Duası
+   ========================================================================== */
+.dua-quote-box {
+  margin: 0 0 14px;
+  padding: 14px 16px;
+  background: linear-gradient(135deg, #FFF9F2 0%, #FFF3E5 100%);
+  border: 1px solid #F7DFC3;
+  border-left: 4px solid var(--osym-primary);
+  border-radius: 10px;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.dua-text {
+  margin: 0;
+  font-size: 0.91rem;
+  line-height: 1.66;
+  color: #2B2D5C;
+  font-style: italic;
+}
+
+.dua-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: auto;
+}
+
+.dua-theme-tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--osym-primary-soft);
+  color: var(--osym-primary-text-dark);
+  border: 1px solid #F9D9B2;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.dua-source {
+  font-size: 0.75rem;
+  color: var(--osym-muted);
+  font-weight: 500;
+}
+
+/* ==========================================================================
+   Orta: Dijital Saat Geri Sayım Sayacı
+   ========================================================================== */
+.card-countdown {
+  padding: 24px 22px 20px;
+  justify-content: space-between;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FAFBFD 100%);
+  border-top: 4px solid var(--osym-primary);
+}
+
+.countdown-top-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.official-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-badge-blue);
+  color: var(--osym-secondary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.countdown-heading {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--osym-navy);
+}
+
+.session-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  background: #EEF2F8;
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  width: 100%;
+  max-width: 440px;
+}
+
+.session-tab {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--osym-body);
+  padding: 8px 10px;
+  border-radius: 9px;
+  font-family: var(--font-heading);
+  font-size: 0.92rem;
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  transition: all 0.18s ease;
+}
+
+.session-tab .tab-sub {
+  font-family: var(--font-body);
+  font-size: 0.68rem;
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+.session-tab:hover {
+  color: var(--osym-navy);
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.session-tab.active {
+  background: var(--osym-secondary);
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(25, 29, 136, 0.25);
+}
+
+/* Dijital Saat Çerçevesi & Ekranı */
+.digital-clock-bezel {
+  background: linear-gradient(145deg, #14176C 0%, #0E104B 55%, #090B36 100%);
+  border-radius: 20px;
+  padding: 10px;
+  box-shadow: var(--shadow-clock);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  margin: auto 0;
+}
+
+.digital-clock-screen {
+  position: relative;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(247, 164, 0, 0.12) 0%, transparent 55%),
+    linear-gradient(180deg, #070933 0%, #050628 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  padding: 18px 14px 16px;
+  overflow: hidden;
+}
+
+.digital-clock-screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 100% 4px;
+  pointer-events: none;
+}
+
+.clock-status-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #B8B9DA;
+}
+
+.clock-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #E6E7F8;
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #F7A400;
+  box-shadow: 0 0 10px rgba(247, 164, 0, 0.9);
+  animation: livePulse 1.5s ease-in-out infinite;
+}
+
+@keyframes livePulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.86); }
+}
+
+.clock-live-time {
+  font-family: var(--font-digital);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  color: #9DA1D6;
+  white-space: nowrap;
+}
+
+.clock-digits-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.38fr auto 1fr auto 1fr auto 1fr;
+  align-items: center;
+  gap: clamp(4px, 0.6vw, 9px);
+  padding: 16px 0 20px;
+  width: 100%;
+}
+
+.time-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 12px 6px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.time-unit-days {
+  min-width: 0;
+  background: rgba(247, 164, 0, 0.09);
+  border-color: rgba(247, 164, 0, 0.35);
+}
+
+.digit-value {
+  font-family: var(--font-digital);
+  font-size: clamp(1.35rem, 2.25vw, 2.3rem);
+  font-weight: 700;
+  line-height: 1.05;
+  color: #FFFFFF;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  text-shadow: 0 0 18px rgba(225, 232, 254, 0.32);
+}
+
+.time-unit-days .digit-value {
+  color: var(--osym-primary);
+  text-shadow: 0 0 22px rgba(247, 164, 0, 0.45);
+}
+
+.time-unit-seconds .digit-value {
+  color: #FCE2AE;
+}
+
+.digit-label {
+  margin-top: 8px;
+  font-family: var(--font-heading);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #9DA1D6;
+}
+
+.time-unit-days .digit-label {
+  color: #FFD07A;
+}
+
+.digit-separator {
+  font-family: var(--font-digital);
+  font-size: clamp(1.1rem, 1.8vw, 1.75rem);
+  font-weight: 700;
+  color: rgba(247, 164, 0, 0.85);
+  margin-bottom: 18px;
+  text-align: center;
+  animation: colonBlink 1s steps(1, end) infinite;
+}
+
+@keyframes colonBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.28; }
+}
+
+.clock-finished {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 28px 16px;
+  gap: 6px;
+}
+
+.finished-title {
+  font-family: var(--font-heading);
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--osym-primary);
+}
+
+.finished-sub {
+  font-size: 0.92rem;
+  color: #E1E8FE;
+}
+
+.clock-date-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #E1E8FE;
+  text-align: center;
+}
+
+.clock-date-row svg {
+  color: var(--osym-primary);
+  flex-shrink: 0;
+}
+
+/* İkincil İstatistikler */
+.stats-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 20px;
+  padding: 14px 16px;
+  background: #F4F7FC;
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+}
+
+.stat-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+}
+
+.stat-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--osym-muted);
+}
+
+.stat-value {
+  font-family: var(--font-heading);
+  font-size: 1.18rem;
+  font-weight: 800;
+  color: var(--osym-heading);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-divider {
+  width: 1px;
+  height: 30px;
+  background: var(--border-divider);
+}
+
+/* İlerleme Çubuğu */
+.progress-block {
+  margin-top: 16px;
+}
+
+.progress-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--osym-muted);
+  margin-bottom: 6px;
+}
+
+.progress-track {
+  width: 100%;
+  height: 9px;
+  border-radius: var(--radius-pill);
+  background: #E6E7F3;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--osym-secondary) 0%, var(--osym-primary) 100%);
+  transition: width 0.5s ease;
+}
+
+/* ==========================================================================
+   Hap Sekmeler (Erasmus+)
+   ========================================================================== */
+.pill-tabs {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px;
+  background: #F1F4F9;
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  margin-bottom: 14px;
+}
+
+.pill-tab {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--osym-body);
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 7px 6px;
+  border-radius: 7px;
+  transition: all 0.16s ease;
+  white-space: nowrap;
+}
+
+.pill-tab:hover {
+  color: var(--osym-navy);
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.pill-tab.active {
+  background: var(--osym-secondary);
+  color: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(25, 29, 136, 0.22);
+}
+
+/* ==========================================================================
+   Sol Alt: Avrupa'da Erasmus+
+   ========================================================================== */
+.erasmus-body {
+  gap: 10px;
+}
+
+.erasmus-intro {
+  margin: 0 0 4px;
+  font-size: 0.84rem;
+  color: var(--osym-body);
+  line-height: 1.5;
+}
+
+.erasmus-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.erasmus-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 9px 11px;
+  background: #F8FAFD;
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--osym-body);
+}
+
+.erasmus-badge {
+  flex-shrink: 0;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--surface-badge-blue);
+  color: var(--osym-secondary);
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+
+.erasmus-badge-amber {
+  background: var(--osym-primary-soft);
+  color: var(--osym-primary-text-dark);
+  border: 1px solid #F7D4A3;
+}
+
+.erasmus-item strong {
+  color: var(--osym-heading);
+}
+
+.erasmus-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-soft);
+  font-size: 0.72rem;
+  flex-wrap: wrap;
+}
+
+.erasmus-note {
+  color: var(--osym-muted);
+  font-weight: 500;
+}
+
+.mini-link {
+  color: var(--osym-secondary);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.mini-link:hover {
+  color: var(--osym-primary-hover);
+}
+
+/* ==========================================================================
+   Avrupa'da Erasmus+ — Öne Çıkan Kent Kartı (Kentler Sekmesi)
+   ========================================================================== */
+.city-feature-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 13px 14px;
+  border-radius: 12px;
+  background: linear-gradient(160deg, #F8FAFE 0%, #FFF9F1 100%);
+  border: 1px solid var(--border-soft);
+  border-left: 4px solid var(--osym-primary);
+}
+
+.city-top-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.city-heading-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.city-rank-pill {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--osym-secondary);
+  color: #FFFFFF;
+  font-family: var(--font-heading);
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  margin-bottom: 2px;
+}
+
+.city-name {
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--osym-navy);
+  line-height: 1.15;
+}
+
+.city-country {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--osym-muted);
+}
+
+.city-meta-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.city-meta-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 0.71rem;
+  font-weight: 700;
+  background: var(--surface-badge-blue);
+  color: var(--osym-secondary);
+}
+
+.city-meta-badge-amber {
+  background: var(--osym-primary-soft);
+  color: var(--osym-primary-text-dark);
+  border: 1px solid #F7D4A3;
+}
+
+.city-description {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.56;
+  color: var(--osym-body);
+}
+
+.city-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.city-highlight-tag {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: #FFFFFF;
+  border: 1px solid var(--border-soft);
+  color: var(--osym-heading);
+}
+
+/* ==========================================================================
+   Sağ Alt: Üniversite → Bölüm → 2026 ÖSYM Taban Sıralaması Seçici
+   ========================================================================== */
+.selector-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+.selector-step {
+  background: #F8FAFD;
+  border: 1px solid var(--border-soft);
+  border-radius: 11px;
+  padding: 11px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.selector-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.selector-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-heading);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--osym-navy);
+  cursor: pointer;
+}
+
+.step-badge {
+  width: 21px;
+  height: 21px;
+  border-radius: 6px;
+  background: var(--osym-secondary);
+  color: #FFFFFF;
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.step-badge-amber {
+  background: var(--osym-primary);
+  color: var(--osym-navy-deep);
+}
+
+.lang-count-badge,
+.lang-dept-badge {
+  font-family: var(--font-heading);
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-badge-blue);
+  color: var(--osym-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.select-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.selector-select {
+  width: 100%;
+  appearance: auto;
+  background: #FFFFFF;
+  border: 1.5px solid #CFD8EA;
+  border-radius: 9px;
+  padding: 10px 12px;
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--osym-navy);
+  line-height: 1.3;
+  cursor: pointer;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.selector-select:hover {
+  border-color: var(--osym-secondary);
+}
+
+.selector-select:focus {
+  outline: none;
+  border-color: var(--osym-primary);
+  box-shadow: 0 0 0 3px rgba(247, 164, 0, 0.22);
+}
+
+.select-arrow {
+  position: absolute;
+  right: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--osym-secondary);
+  display: flex;
+  pointer-events: none;
+}
+
+/* 3. Kısım: 2026 ÖSYM Taban Sıralaması Sonuç Kartı */
+.ranking-result-box {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 15px 14px;
+  border-radius: 13px;
+  background: linear-gradient(150deg, #14176C 0%, #0E104B 58%, #070933 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 4px solid var(--osym-primary);
+  box-shadow: 0 10px 24px rgba(14, 16, 75, 0.18);
+  color: #FFFFFF;
+}
+
+.result-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.result-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-heading);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #E1E8FE;
+}
+
+.score-type-pill {
+  font-family: var(--font-heading);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+
+.score-say {
+  background: #DCEAFF;
+  color: #0E3B8A;
+}
+
+.score-ea {
+  background: #FFF0DB;
+  color: #A84A00;
+}
+
+.score-soz {
+  background: #E8F6EC;
+  color: #166534;
+}
+
+.score-dil {
+  background: #EFE7FF;
+  color: #5B21B6;
+}
+
+.result-target {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.result-uni {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #B8B9DA;
+  line-height: 1.3;
+}
+
+.result-dept {
+  font-family: var(--font-heading);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  line-height: 1.28;
+}
+
+.result-rank-panel {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  padding: 13px 12px;
+  border-radius: 10px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(247, 164, 0, 0.16) 0%, transparent 70%),
+    rgba(5, 6, 40, 0.62);
+  border: 1px solid rgba(247, 164, 0, 0.36);
+}
+
+.result-rank-digits {
+  font-family: var(--font-digital);
+  font-size: clamp(1.6rem, 2.4vw, 2.15rem);
+  font-weight: 800;
+  color: var(--osym-primary);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+  text-shadow: 0 0 20px rgba(247, 164, 0, 0.42);
+  line-height: 1.05;
+}
+
+.result-rank-suffix {
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #E1E8FE;
+}
+
+.result-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+
+.result-meta-pill {
+  font-size: 0.69rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.1);
+  color: #E1E8FE;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.result-meta-pill-amber {
+  background: rgba(247, 164, 0, 0.18);
+  color: #FFD789;
+  border-color: rgba(247, 164, 0, 0.42);
+}
+
+.uni-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-soft);
+  font-size: 0.72rem;
+  flex-wrap: wrap;
+}
+
+/* ==========================================================================
+   Alt Kurumsal Footer (ÖSYM #0E104B)
+   ========================================================================== */
+.site-footer {
+  background: var(--osym-navy);
+  color: var(--footer-text);
+  margin-top: auto;
+}
+
+.footer-inner {
+  max-width: 1460px;
+  margin: 0 auto;
+  padding: 36px 24px 28px;
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr;
+  gap: 32px;
+}
+
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.footer-brand-name {
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.footer-desc {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--footer-text);
+  max-width: 420px;
+}
+
+.fw-title {
+  color: #FFFFFF;
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  position: relative;
+}
+
+.fw-title::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 28px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--osym-primary);
+}
+
+.footer-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.footer-links a {
+  font-size: 0.85rem;
+  color: var(--footer-text);
+  transition: color 0.15s ease;
+}
+
+.footer-links a:hover {
+  color: var(--osym-primary);
+}
+
+.footer-bottom {
+  border-top: 1px solid var(--footer-border);
+  padding: 16px 24px;
+  text-align: center;
+}
+
+.copyright-text {
+  margin: 0 auto;
+  max-width: 960px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--footer-copyright);
+}
+
+/* ==========================================================================
+   Duyarlı Tasarım (Tablet & Mobil)
+   ========================================================================== */
+@media (max-width: 1179px) {
+  .header-main-bar {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+  }
+
+  .header-spacer {
+    display: none;
+  }
+
+  .header-cta-wrap {
+    justify-content: center;
+  }
+
+  .dashboard-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto auto;
+    grid-template-areas:
+      "countdown countdown"
+      "motivation dua"
+      "erasmus universities";
+  }
+
+  .card-countdown {
+    padding: 24px 22px;
+  }
+}
+
+@media (max-width: 760px) {
+  .header-utility {
+    padding: 6px 16px;
+    font-size: 0.72rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .utility-left {
+    display: none;
+  }
+
+  .header-main-bar {
+    padding: 10px 14px;
+    gap: 8px;
+  }
+
+  .brand-emblem svg {
+    width: 44px;
+    height: 44px;
+  }
+
+  .brand-title {
+    font-size: 1.5rem;
+    white-space: normal;
+  }
+
+  .dashboard-main {
+    padding: 16px 12px 24px;
+  }
+
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    grid-template-areas:
+      "countdown"
+      "dua"
+      "motivation"
+      "universities"
+      "erasmus";
+    gap: 16px;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .card-countdown {
+    padding: 18px 14px;
+  }
+
+  .countdown-heading {
+    font-size: 1.55rem;
+  }
+
+  .digital-clock-bezel {
+    padding: 8px;
+    border-radius: 16px;
+  }
+
+  .digital-clock-screen {
+    padding: 14px 10px;
+  }
+
+  .clock-status-row {
+    font-size: 0.65rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .clock-digits-grid {
+    gap: 3px;
+    padding: 12px 0 14px;
+  }
+
+  .time-unit {
+    min-width: 0;
+    padding: 8px 3px;
+    border-radius: 8px;
+  }
+
+  .time-unit-days {
+    min-width: 0;
+  }
+
+  .digit-value {
+    font-size: 1.28rem;
+  }
+
+  .digit-label {
+    font-size: 0.56rem;
+    letter-spacing: 0.08em;
+  }
+
+  .digit-separator {
+    font-size: 1.05rem;
+    margin-bottom: 14px;
+  }
+
+  .stats-strip {
+    padding: 12px 10px;
+  }
+
+  .stat-value {
+    font-size: 1rem;
+  }
+
+  .footer-inner {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding: 28px 18px 22px;
+  }
+}
+
+@media (max-width: 400px) {
+  .digit-value {
+    font-size: 1.08rem;
+  }
+
+  .time-unit {
+    min-width: 0;
+  }
+
+  .time-unit-days {
+    min-width: 0;
+  }
+
+  .card-header {
+    flex-wrap: wrap;
+  }
+
+  .day-controls {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}

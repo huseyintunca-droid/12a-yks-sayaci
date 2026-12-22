@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>12 A YKS Sayacı | 2027 Dijital Geri Sayım Portalı</title>
+  <meta
+    name="description"
+    content="12 A YKS Sayacı — 2027 YKS (TYT, AYT, YDT) canlı dijital geri sayım sayacı, günlük değişen dua ve motivasyon paragrafları, üniversite ve bölüm bazlı 2026 ÖSYM taban sıralamaları ve Avrupa'da Erasmus+ rehberi."
+  />
+
+  <!-- ÖSYM sitesinde tanımlı tipografi (Outfit & Inter) + Dijital saat rakam fontu (Orbitron) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Outfit:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+  <script src="data.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!-- Üst Kurumsal Başlık (ÖSYM iki katmanlı header yapısından esinlenilmiştir) -->
+  <header class="site-header">
+    <div class="header-utility">
+      <div class="utility-left">
+        <span class="utility-dot" aria-hidden="true"></span>
+        <span>2027 YKS Geri Sayım Portalı</span>
+      </div>
+      <div class="utility-right">
+        <span id="live-date-display" class="live-date-text">--</span>
+        <span class="utility-divider" aria-hidden="true"></span>
+        <a
+          href="https://www.osym.gov.tr/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="utility-link"
+        >
+          osym.gov.tr ↗
+        </a>
+      </div>
+    </div>
+
+    <div class="header-main-bar">
+      <div class="header-spacer" aria-hidden="true"></div>
+
+      <a href="#top" class="brand-link" aria-label="12 A YKS Sayacı Ana Sayfa">
+        <span class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="56" height="56" fill="none">
+            <circle cx="24" cy="24" r="21" fill="#F7A400" />
+            <path d="M24 3A21 21 0 0 1 45 24H24V3Z" fill="#0E104B" />
+            <circle cx="24" cy="24" r="9.5" fill="#FFFFFF" />
+            <path d="M24 18.5V24L28 26.5" stroke="#191D88" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="brand-title"><span class="brand-name-accent">12 A</span> YKS Sayacı</span>
+      </a>
+
+      <div class="header-cta-wrap">
+        <a href="#sayac-kart" class="exam-date-pill" id="header-exam-pill">
+          <span class="pill-dot" aria-hidden="true"></span>
+          <span id="header-exam-pill-text">19 Haziran 2027 • 10:15</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Ana İçerik Grid (Masaüstü: 3 sütun × 2 satır) -->
+  <main id="top" class="dashboard-main">
+    <div class="dashboard-grid">
+      <!-- SOL ÜST: Günlük Değişen Motivasyon Paragrafı -->
+      <section
+        id="motivasyon-kart"
+        class="card card-motivation"
+        aria-labelledby="motivation-heading"
+      >
+        <div class="card-header">
+          <div class="card-title-group">
+            <div class="icon-tile" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2L14.9 8.6L22 9.3L16.6 14L18.2 21L12 17.3L5.8 21L7.4 14L2 9.3L9.1 8.6L12 2Z" />
+              </svg>
+            </div>
+            <div>
+              <h2 id="motivation-heading" class="card-title">Günün Motivasyonu</h2>
+              <span id="motivation-date-pill" class="date-pill">Bugün</span>
+            </div>
+          </div>
+
+          <div class="day-controls" role="group" aria-label="Motivasyon günü değiştir">
+            <button type="button" class="day-btn" id="mot-prev" title="Önceki gün" aria-label="Önceki günün motivasyonu">‹</button>
+            <button type="button" class="day-btn day-btn-today" id="mot-today" title="Bugüne dön">Bugün</button>
+            <button type="button" class="day-btn" id="mot-next" title="Sonraki gün" aria-label="Sonraki günün motivasyonu">›</button>
+          </div>
+        </div>
+
+        <div class="card-body motivation-body">
+          <h3 id="motivation-title" class="content-subtitle"></h3>
+          <p id="motivation-text" class="content-paragraph"></p>
+
+          <div class="focus-callout">
+            <span class="focus-label">Günün Odağı</span>
+            <p id="motivation-focus" class="focus-text"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ORTA: Dijital Saat Formatında YKS Geri Sayım Sayacı (2 satır kaplar) -->
+      <section
+        id="sayac-kart"
+        class="card card-countdown"
+        aria-labelledby="countdown-heading"
+      >
+        <div class="countdown-top-bar">
+          <div class="countdown-title-wrap">
+            <span class="official-badge">ÖSYM 2027 Takvimi</span>
+            <h1 id="countdown-heading" class="countdown-heading">YKS'ye Kalan Süre</h1>
+          </div>
+
+          <div class="session-tabs" role="tablist" aria-label="YKS Oturum Seçimi">
+            <button
+              type="button"
+              role="tab"
+              aria-selected="true"
+              class="session-tab active"
+              data-session="tyt"
+            >
+              TYT <span class="tab-sub">1. Oturum</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              class="session-tab"
+              data-session="ayt"
+            >
+              AYT <span class="tab-sub">2. Oturum</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              class="session-tab"
+              data-session="ydt"
+            >
+              YDT <span class="tab-sub">3. Oturum</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Dijital Saat Ekranı -->
+        <div class="digital-clock-bezel" aria-live="polite" aria-atomic="true">
+          <div class="digital-clock-screen">
+            <div class="clock-status-row">
+              <span class="clock-indicator">
+                <span class="pulse-dot" aria-hidden="true"></span>
+                <span id="session-badge-label">TYT • TEMEL YETERLİLİK TESTİ</span>
+              </span>
+              <span id="clock-live-now" class="clock-live-time">TSİ --:--:--</span>
+            </div>
+
+            <div id="clock-digits-area" class="clock-digits-grid">
+              <div class="time-unit time-unit-days">
+                <span id="cd-days" class="digit-value">000</span>
+                <span class="digit-label">GÜN</span>
+              </div>
+
+              <span class="digit-separator" aria-hidden="true">:</span>
+
+              <div class="time-unit">
+                <span id="cd-hours" class="digit-value">00</span>
+                <span class="digit-label">SAAT</span>
+              </div>
+
+              <span class="digit-separator" aria-hidden="true">:</span>
+
+              <div class="time-unit">
+                <span id="cd-minutes" class="digit-value">00</span>
+                <span class="digit-label">DAKİKA</span>
+              </div>
+
+              <span class="digit-separator" aria-hidden="true">:</span>
+
+              <div class="time-unit time-unit-seconds">
+                <span id="cd-seconds" class="digit-value">00</span>
+                <span class="digit-label">SANİYE</span>
+              </div>
+            </div>
+
+            <div id="clock-finished-msg" class="clock-finished" hidden>
+              <span class="finished-title">Sınav Başladı / Tamamlandı</span>
+              <span class="finished-sub">Tüm adaylara başarılar dileriz.</span>
+            </div>
+
+            <div class="clock-date-row">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+              <span id="session-date-label">19 Haziran 2027 Cumartesi • Saat 10:15 (TSİ)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- İkincil İstatistikler -->
+        <div class="stats-strip">
+          <div class="stat-item">
+            <span class="stat-label">Kalan Hafta</span>
+            <strong id="stat-weeks" class="stat-value">--</strong>
+          </div>
+          <div class="stat-divider" aria-hidden="true"></div>
+          <div class="stat-item">
+            <span class="stat-label">Toplam Saat</span>
+            <strong id="stat-total-hours" class="stat-value">--</strong>
+          </div>
+          <div class="stat-divider" aria-hidden="true"></div>
+          <div class="stat-item">
+            <span class="stat-label">Hazırlık İlerlemesi</span>
+            <strong id="stat-progress-pct" class="stat-value">%--</strong>
+          </div>
+        </div>
+
+        <!-- İlerleme Çubuğu -->
+        <div class="progress-block">
+          <div class="progress-meta">
+            <span>1 Eylül 2026</span>
+            <span id="progress-caption">Hazırlık dönemi</span>
+            <span id="progress-end-label">19 Haziran 2027</span>
+          </div>
+          <div
+            class="progress-track"
+            role="progressbar"
+            id="progress-bar-role"
+            aria-label="Hazırlık yılı ilerleme yüzdesi"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          >
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SAĞ ÜST: Günlük Değişen Dua Kutusu -->
+      <section
+        id="dua-kart"
+        class="card card-dua"
+        aria-labelledby="dua-heading"
+      >
+        <div class="card-header">
+          <div class="card-title-group">
+            <div class="icon-tile icon-tile-amber" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+            </div>
+            <div>
+              <h2 id="dua-heading" class="card-title">Günün Duası</h2>
+              <span id="dua-date-pill" class="date-pill">Bugün</span>
+            </div>
+          </div>
+
+          <div class="day-controls" role="group" aria-label="Dua günü değiştir">
+            <button type="button" class="day-btn" id="dua-prev" title="Önceki gün" aria-label="Önceki günün duası">‹</button>
+            <button type="button" class="day-btn day-btn-today" id="dua-today" title="Bugüne dön">Bugün</button>
+            <button type="button" class="day-btn" id="dua-next" title="Sonraki gün" aria-label="Sonraki günün duası">›</button>
+          </div>
+        </div>
+
+        <div class="card-body dua-body">
+          <h3 id="dua-title" class="content-subtitle"></h3>
+          <blockquote class="dua-quote-box">
+            <p id="dua-text" class="dua-text"></p>
+          </blockquote>
+          <div class="dua-footer">
+            <span id="dua-theme" class="dua-theme-tag"></span>
+            <span id="dua-source" class="dua-source"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SOL ALT: Üniversitede Avrupa'da Erasmus+ Bilgilendirme Kutusu -->
+      <section
+        id="erasmus-kart"
+        class="card card-erasmus"
+        aria-labelledby="erasmus-heading"
+      >
+        <div class="card-header">
+          <div class="card-title-group">
+            <div class="icon-tile" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="2" y1="12" x2="22" y2="12" />
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+              </svg>
+            </div>
+            <div>
+              <h2 id="erasmus-heading" class="card-title">Avrupa'da Erasmus+</h2>
+              <span class="subtitle-caption">Üniversitede Öğrenim Hareketliliği</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pill-tabs erasmus-tabs" role="tablist" aria-label="Erasmus bilgi sekmeleri">
+          <button type="button" role="tab" aria-selected="true" class="pill-tab active" data-erasmus="kentler">Kentler</button>
+          <button type="button" role="tab" aria-selected="false" class="pill-tab" data-erasmus="sartlar">Şartlar</button>
+          <button type="button" role="tab" aria-selected="false" class="pill-tab" data-erasmus="hibeler">Hibeler</button>
+          <button type="button" role="tab" aria-selected="false" class="pill-tab" data-erasmus="surec">Süreç</button>
+        </div>
+
+        <div id="erasmus-content" class="card-body erasmus-body" aria-live="polite"></div>
+
+        <div class="erasmus-foot">
+          <span class="erasmus-note">Kaynak: Türkiye Ulusal Ajansı (2026 esasları)</span>
+          <a
+            href="https://turnaportal.ua.gov.tr/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="mini-link"
+          >
+            TURNA Portal ↗
+          </a>
+        </div>
+      </section>
+
+      <!-- SAĞ ALT: Üniversite → Bölüm → 2026 ÖSYM Taban Sıralaması Seçici -->
+      <section
+        id="universiteler-kart"
+        class="card card-universities"
+        aria-labelledby="uni-heading"
+      >
+        <div class="card-header">
+          <div class="card-title-group">
+            <div class="icon-tile" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                <path d="M6 12v5c3 3 9 3 12 0v-5" />
+              </svg>
+            </div>
+            <div>
+              <h2 id="uni-heading" class="card-title">Üniversite & Bölüm 2026 Sıralama</h2>
+              <span class="subtitle-caption">2026 ÖSYM / YÖK Atlas Yerleştirme Verileri</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="selector-stack">
+          <!-- Sekme 1: Üniversite Seçimi -->
+          <div class="selector-step">
+            <div class="selector-label-row">
+              <label for="uni-select" class="selector-label">
+                <span class="step-badge">1</span>
+                <span>Üniversite Seçin</span>
+              </label>
+              <span id="uni-count-badge" class="lang-count-badge">18 Üniversite</span>
+            </div>
+            <div class="select-wrap">
+              <select id="uni-select" class="selector-select" aria-label="Üniversite seçiniz"></select>
+            </div>
+          </div>
+
+          <!-- Sekme 2: Bölüm Seçimi -->
+          <div class="selector-step">
+            <div class="selector-label-row">
+              <label for="dept-select" class="selector-label">
+                <span class="step-badge">2</span>
+                <span>Bölüm Seçin</span>
+              </label>
+              <span id="dept-count-badge" class="lang-dept-badge">-- Bölüm</span>
+            </div>
+            <div class="select-wrap">
+              <select id="dept-select" class="selector-select" aria-label="Bölüm seçiniz"></select>
+            </div>
+          </div>
+
+          <!-- Sekme 3: Seçilen Bölümün 2026 ÖSYM Taban Sıralaması -->
+          <div class="ranking-result-box" aria-live="polite" aria-atomic="true">
+            <div class="result-top-row">
+              <span class="result-eyebrow">
+                <span class="step-badge step-badge-amber">3</span>
+                <span>2026 ÖSYM Taban Sıralaması</span>
+              </span>
+              <span id="res-score-type" class="score-type-pill score-say">SAY</span>
+            </div>
+
+            <div class="result-target">
+              <span id="res-uni-name" class="result-uni">--</span>
+              <strong id="res-dept-name" class="result-dept">--</strong>
+            </div>
+
+            <div class="result-rank-panel">
+              <span id="res-rank-value" class="result-rank-digits">--</span>
+              <span class="result-rank-suffix">. sıra</span>
+            </div>
+
+            <div class="result-meta-row">
+              <span id="res-city" class="result-meta-pill">--</span>
+              <span id="res-uni-type" class="result-meta-pill">--</span>
+              <span id="res-year" class="result-meta-pill result-meta-pill-amber">2026 ÖSYM</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="uni-foot">
+          <span class="erasmus-note">Kaynak: 2026 ÖSYM / YÖK Atlas</span>
+          <a
+            href="https://yokatlas.yok.gov.tr/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="mini-link"
+          >
+            yokatlas.yok.gov.tr ↗
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Alt Kurumsal Footer (ÖSYM koyu lacivert #0E104B footer yapısından esinlenilmiştir) -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-col footer-col-brand">
+        <div class="footer-brand">
+          <svg viewBox="0 0 48 48" width="32" height="32" fill="none" aria-hidden="true">
+            <circle cx="24" cy="24" r="21" fill="#F7A400" />
+            <path d="M24 3A21 21 0 0 1 45 24H24V3Z" fill="#232563" />
+            <circle cx="24" cy="24" r="9.5" fill="#0E104B" />
+            <path d="M24 18.5V24L28 26.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="footer-brand-name">12 A YKS Sayacı</span>
+        </div>
+        <p class="footer-desc">
+          12 A sınıfı için günlük dua, motivasyon, Avrupa'da Erasmus+ rehberi ve üniversite-bölüm
+          bazlı 2026 ÖSYM yerleştirme taban sıralamalarını bir araya getiren bağımsız öğrenci portalı.
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h4 class="fw-title">Hızlı Erişim</h4>
+        <ul class="footer-links">
+          <li><a href="#sayac-kart">Dijital Geri Sayım Sayacı</a></li>
+          <li><a href="#motivasyon-kart">Günün Motivasyonu</a></li>
+          <li><a href="#dua-kart">Günün Duası</a></li>
+          <li><a href="#erasmus-kart">Avrupa'da Erasmus+</a></li>
+          <li><a href="#universiteler-kart">Üniversite & Bölüm 2026 Sıralama</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4 class="fw-title">Resmî Kaynaklar</h4>
+        <ul class="footer-links">
+          <li><a href="https://www.osym.gov.tr/" target="_blank" rel="noopener noreferrer">ÖSYM Resmî Web Sitesi</a></li>
+          <li><a href="https://ais.osym.gov.tr/" target="_blank" rel="noopener noreferrer">ÖSYM Aday İşlemleri (AİS)</a></li>
+          <li><a href="https://www.ua.gov.tr/" target="_blank" rel="noopener noreferrer">Türkiye Ulusal Ajansı</a></li>
+          <li><a href="https://turnaportal.ua.gov.tr/" target="_blank" rel="noopener noreferrer">TURNA Portal</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p class="copyright-text">
+        Renk ve tipografi paleti ÖSYM resmî sitesinden esinlenilmiştir; resmî bir ÖSYM sitesi değildir.
+        Sınav tarihleri için her zaman ÖSYM kılavuzunu esas alınız.
+      </p>
+    </div>
+  </footer>
+</body>
+</html>
