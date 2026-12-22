@@ -150,7 +150,6 @@
     authTabs: document.querySelectorAll("[data-auth-tab]"),
     registerForm: document.getElementById("register-form"),
     loginForm: document.getElementById("login-form"),
-    regName: document.getElementById("reg-name"),
     regUsername: document.getElementById("reg-username"),
     regField: document.getElementById("reg-field"),
     regPassword: document.getElementById("reg-password"),
@@ -158,8 +157,17 @@
     loginPassword: document.getElementById("login-password"),
     profileAvatar: document.getElementById("profile-avatar"),
     profileName: document.getElementById("profile-name"),
+    profileRoleBadge: document.getElementById("profile-role-badge"),
     profileMeta: document.getElementById("profile-meta"),
     logoutBtn: document.getElementById("logout-btn"),
+    adminPanel: document.getElementById("admin-panel"),
+    adminExportAllBtn: document.getElementById("admin-export-all-btn"),
+    adminStatUsers: document.getElementById("admin-stat-users"),
+    adminStatExams: document.getElementById("admin-stat-exams"),
+    adminStatTyt: document.getElementById("admin-stat-tyt"),
+    adminStatAyt: document.getElementById("admin-stat-ayt"),
+    adminStudentsList: document.getElementById("admin-students-list"),
+    studentPanel: document.getElementById("student-panel"),
     pStatCount: document.getElementById("p-stat-count"),
     pStatTyt: document.getElementById("p-stat-tyt"),
     pStatAyt: document.getElementById("p-stat-ayt"),
@@ -376,6 +384,117 @@
     }
   }
 
+  function ensureAdminAccounts() {
+    if (typeof ADMIN_TEACHER_ACCOUNTS === "undefined") return;
+    const users = loadUsers();
+    let changed = false;
+    ADMIN_TEACHER_ACCOUNTS.forEach((acc) => {
+      const existing = users[acc.username];
+      if (!existing || existing.role !== "admin" || existing.passwordHash !== acc.passwordHash) {
+        users[acc.username] = {
+          username: acc.username,
+          displayLabel: acc.displayLabel,
+          role: "admin",
+          field: acc.field,
+          passwordHash: acc.passwordHash,
+          createdAt: existing?.createdAt || new Date().toISOString(),
+          exams: Array.isArray(existing?.exams) ? existing.exams : []
+        };
+        changed = true;
+      }
+    });
+    if (changed) saveUsers(users);
+  }
+
+  let adminOpenStudent = null;
+
+  function renderAdminDashboard() {
+    const users = loadUsers();
+    const students = Object.values(users).filter((u) => u && u.role !== "admin");
+    const allExams = students.flatMap((s) => (Array.isArray(s.exams) ? s.exams : []));
+    const avgTyt = allExams.length ? allExams.reduce((acc, e) => acc + (Number(e.tytNet) || 0), 0) / allExams.length : 0;
+    const avgAyt = allExams.length ? allExams.reduce((acc, e) => acc + (Number(e.aytNet) || 0), 0) / allExams.length : 0;
+
+    el.adminStatUsers.textContent = String(students.length);
+    el.adminStatExams.textContent = String(allExams.length);
+    el.adminStatTyt.textContent = formatTrNumber(avgTyt, 2);
+    el.adminStatAyt.textContent = formatTrNumber(avgAyt, 2);
+
+    if (!students.length) {
+      el.adminStudentsList.innerHTML = `<div class="saved-empty">Bu cihazda henüz kayıtlı öğrenci üyesi yok.</div>`;
+      return;
+    }
+
+    el.adminStudentsList.innerHTML = students
+      .map((student) => {
+        const exams = Array.isArray(student.exams) ? student.exams : [];
+        const bestTyt = exams.length ? Math.max(...exams.map((e) => Number(e.tytNet) || 0)) : 0;
+        const bestAyt = exams.length ? Math.max(...exams.map((e) => Number(e.aytNet) || 0)) : 0;
+        const isOpen = adminOpenStudent === student.username;
+
+        const examRows = isOpen
+          ? `<div class="admin-student-exams">
+              ${
+                exams.length
+                  ? exams
+                      .map(
+                        (ex) => `
+                        <div class="admin-exam-row">
+                          <span><strong>${escapeHtml(ex.name)}</strong> • ${escapeHtml(ex.dateLabel)}</span>
+                          <span>TYT: ${formatTrNumber(ex.tytNet || 0, 2)} | AYT: ${formatTrNumber(ex.aytNet || 0, 2)}${ex.ydtNet > 0 ? ` | YDT: ${formatTrNumber(ex.ydtNet, 2)}` : ""}</span>
+                        </div>`
+                      )
+                      .join("")
+                  : `<span class="muted-note">Henüz deneme kaydı eklenmemiş.</span>`
+              }
+            </div>`
+          : "";
+
+        return `
+        <div class="admin-student-card">
+          <div class="admin-student-top">
+            <div>
+              <strong class="admin-student-name">@${escapeHtml(student.username)}</strong>
+              <span class="saved-chip">${escapeHtml(student.field || "SAY")}</span>
+            </div>
+            <div class="admin-student-actions">
+              <button type="button" class="mini-action-btn" data-admin-toggle="${escapeHtml(student.username)}">
+                ${isOpen ? "Gizle" : `Detaylar (${exams.length})`}
+              </button>
+              <button type="button" class="saved-delete-btn" data-admin-delete-user="${escapeHtml(student.username)}">
+                Üyeyi Sil
+              </button>
+            </div>
+          </div>
+          <div class="saved-exam-metrics">
+            <span class="saved-chip saved-chip-amber">Deneme: ${exams.length}</span>
+            <span class="saved-chip">En İyi TYT: ${formatTrNumber(bestTyt, 2)}</span>
+            <span class="saved-chip">En İyi AYT: ${formatTrNumber(bestAyt, 2)}</span>
+          </div>
+          ${examRows}
+        </div>`;
+      })
+      .join("");
+  }
+
+  function exportAllStudentsBackup() {
+    const users = loadUsers();
+    const students = Object.values(users).filter((u) => u && u.role !== "admin");
+    const safeExport = students.map((s) => ({
+      username: s.username,
+      field: s.field,
+      createdAt: s.createdAt,
+      exams: Array.isArray(s.exams) ? s.exams : []
+    }));
+    const blob = new Blob([JSON.stringify(safeExport, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "cml-yks-tum-ogrenciler.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   function getActiveUsername() {
     try {
       return localStorage.getItem(SESSION_STORAGE_KEY) || "";
@@ -427,24 +546,49 @@
     if (!user) {
       el.authLoggedOut.hidden = false;
       el.authLoggedIn.hidden = true;
+      el.adminPanel.hidden = true;
+      el.studentPanel.hidden = false;
+      el.profileRoleBadge.hidden = true;
       el.heroAuthLabel.textContent = "Öğrenci Girişi / Üye Ol";
       el.pillUyelik.textContent = "Giriş Yap";
       el.pillUyelik.className = "module-pill";
-      el.previewUyelik.textContent = "Üye ol, deneme netlerini ve puanlarını kaydet";
+      el.previewUyelik.textContent = "Kullanıcı adıyla üye ol, deneme netlerini ve puanlarını kaydet";
+      return;
+    }
+
+    el.authLoggedOut.hidden = true;
+    el.authLoggedIn.hidden = false;
+
+    const isAdmin = user.role === "admin";
+    const displayHandle = isAdmin ? (user.displayLabel || `@${user.username}`) : `@${user.username}`;
+
+    if (isAdmin) {
+      el.adminPanel.hidden = false;
+      el.studentPanel.hidden = true;
+      el.profileRoleBadge.hidden = false;
+      el.profileAvatar.textContent = "🛡️";
+      el.profileName.textContent = displayHandle;
+      el.profileMeta.textContent = `@${user.username} • Yönetici Öğretmen Hesabı`;
+      el.heroAuthLabel.textContent = `🛡️ @${user.username} • Yönetici`;
+      el.pillUyelik.textContent = "Yönetici Paneli";
+      el.pillUyelik.className = "module-pill pill-amber";
+      el.previewUyelik.textContent = `${displayHandle} (@${user.username}) • Admin Yönetim Paneli`;
+      renderAdminDashboard();
       return;
     }
 
     const exams = Array.isArray(user.exams) ? user.exams : [];
-    el.authLoggedOut.hidden = true;
-    el.authLoggedIn.hidden = false;
-    el.heroAuthLabel.textContent = `${user.name} • Profilim`;
+    el.adminPanel.hidden = true;
+    el.studentPanel.hidden = false;
+    el.profileRoleBadge.hidden = true;
+    el.heroAuthLabel.textContent = `@${user.username} • Profilim`;
     el.pillUyelik.textContent = `${exams.length} Kayıtlı Deneme`;
     el.pillUyelik.className = "module-pill pill-amber";
-    el.previewUyelik.textContent = `${user.name} (${user.field}) • ${exams.length} kayıtlı deneme`;
+    el.previewUyelik.textContent = `@${user.username} (${user.field}) • ${exams.length} kayıtlı deneme`;
 
-    el.profileAvatar.textContent = (user.name || "C").trim().charAt(0).toUpperCase();
-    el.profileName.textContent = user.name;
-    el.profileMeta.textContent = `@${user.username} • Hedef Alan: ${user.field}`;
+    el.profileAvatar.textContent = (user.username || "C").trim().charAt(0).toUpperCase();
+    el.profileName.textContent = `@${user.username}`;
+    el.profileMeta.textContent = `Hedef Alan: ${user.field}`;
 
     el.pStatCount.textContent = String(exams.length);
     const bestTyt = exams.length ? Math.max(...exams.map((e) => Number(e.tytNet) || 0)) : 0;
@@ -505,13 +649,12 @@
 
   function handleRegister(event) {
     event.preventDefault();
-    const name = el.regName.value.trim();
     const username = el.regUsername.value.trim().toLowerCase().replace(/\s+/g, "");
     const field = el.regField.value;
     const password = el.regPassword.value;
 
-    if (!name || !username || password.length < 4) {
-      showAuthNotice("Lütfen ad soyad, kullanıcı adı ve en az 4 karakterli bir şifre girin.");
+    if (!username || password.length < 4) {
+      showAuthNotice("Lütfen kullanıcı adı ve en az 4 karakterli bir şifre girin.");
       return;
     }
 
@@ -524,8 +667,8 @@
     }
 
     users[username] = {
-      name,
       username,
+      role: "student",
       field,
       passwordHash: simpleHash(password),
       createdAt: new Date().toISOString(),
@@ -534,7 +677,7 @@
     saveUsers(users);
     setActiveUsername(username);
     el.registerForm.reset();
-    showAuthNotice(`Hoş geldin ${name}! Hesabın oluşturuldu; artık netlerini kaydedebilirsin.`);
+    showAuthNotice(`Hoş geldin @${username}! Hesabın oluşturuldu; artık netlerini kaydedebilirsin.`);
     renderAuthUI();
   }
 
@@ -552,7 +695,11 @@
 
     setActiveUsername(username);
     el.loginForm.reset();
-    showAuthNotice(`Tekrar hoş geldin, ${user.name}!`);
+    if (user.role === "admin") {
+      showAuthNotice(`Yönetici girişi başarılı: ${user.displayLabel || `@${user.username}`}`);
+    } else {
+      showAuthNotice(`Tekrar hoş geldin, @${user.username}!`);
+    }
     renderAuthUI();
   }
 
@@ -1190,6 +1337,29 @@
     el.jumpToCalcBtn.addEventListener("click", () => setModuleOpen("puan-hesaplama-kart", true, true));
     el.exportBackupBtn.addEventListener("click", exportUserBackup);
     el.importBackupInput.addEventListener("change", importUserBackup);
+    el.adminExportAllBtn.addEventListener("click", exportAllStudentsBackup);
+
+    el.adminStudentsList.addEventListener("click", (event) => {
+      const toggleBtn = event.target.closest("[data-admin-toggle]");
+      if (toggleBtn) {
+        const uname = toggleBtn.dataset.adminToggle;
+        adminOpenStudent = adminOpenStudent === uname ? null : uname;
+        renderAdminDashboard();
+        return;
+      }
+      const delUserBtn = event.target.closest("[data-admin-delete-user]");
+      if (delUserBtn) {
+        const uname = delUserBtn.dataset.adminDeleteUser;
+        const users = loadUsers();
+        if (users[uname] && users[uname].role !== "admin") {
+          delete users[uname];
+          saveUsers(users);
+          if (adminOpenStudent === uname) adminOpenStudent = null;
+          showAuthNotice(`@${uname} üyesi ve kayıtları silindi.`);
+          renderAdminDashboard();
+        }
+      }
+    });
 
     el.savedExamsList.addEventListener("click", (event) => {
       const loadBtn = event.target.closest("[data-load-exam]");
@@ -1258,6 +1428,7 @@
 
   function init() {
     state.lastRenderedDayKey = getLocalDayKey();
+    ensureAdminAccounts();
     initModuleAccordions();
     renderAuthUI();
     renderMotivation();

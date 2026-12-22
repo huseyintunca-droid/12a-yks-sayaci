@@ -223,7 +223,7 @@
           </span>
           <span class="module-heading-wrap">
             <span class="module-title">Öğrenci Üyeliği & Kayıtlı Netlerim</span>
-            <span id="preview-uyelik" class="module-preview">Üye ol, deneme netlerini ve puanlarını kaydet</span>
+            <span id="preview-uyelik" class="module-preview">Kullanıcı adıyla üye ol, deneme netlerini ve puanlarını kaydet</span>
           </span>
           <span id="pill-uyelik" class="module-pill">Giriş Yap</span>
           <span class="module-chevron" aria-hidden="true">
@@ -244,16 +244,12 @@
                 <button type="button" role="tab" aria-selected="false" class="pill-tab" data-auth-tab="login">Giriş Yap</button>
               </div>
 
-              <!-- Üye Ol Formu -->
+              <!-- Üye Ol Formu (İsim/Soyisim istenmez) -->
               <form id="register-form" class="auth-form">
-                <div class="form-grid-2">
-                  <div class="field-group">
-                    <label for="reg-name" class="field-label">Ad Soyad</label>
-                    <input type="text" id="reg-name" class="glass-input" placeholder="Örn: Zeynep Kaya" required />
-                  </div>
+                <div class="form-grid-3">
                   <div class="field-group">
                     <label for="reg-username" class="field-label">Kullanıcı Adı</label>
-                    <input type="text" id="reg-username" class="glass-input" placeholder="Örn: zeynepcml" required />
+                    <input type="text" id="reg-username" class="glass-input" placeholder="Örn: rumuz123" required />
                   </div>
                   <div class="field-group">
                     <label for="reg-field" class="field-label">Hedef Alan</label>
@@ -298,49 +294,88 @@
                 <div class="profile-info">
                   <span id="profile-avatar" class="profile-avatar">C</span>
                   <div>
-                    <strong id="profile-name" class="profile-name">--</strong>
+                    <div class="profile-name-row">
+                      <strong id="profile-name" class="profile-name">--</strong>
+                      <span id="profile-role-badge" class="admin-badge" hidden>Admin / Öğretmen</span>
+                    </div>
                     <span id="profile-meta" class="profile-meta">@-- • --</span>
                   </div>
                 </div>
                 <button type="button" id="logout-btn" class="btn-ghost">Çıkış Yap</button>
               </div>
 
-              <div class="profile-stats-grid">
-                <div class="p-stat-card">
-                  <span>Kayıtlı Deneme</span>
-                  <strong id="p-stat-count">0</strong>
+              <!-- Admin Öğretmen Yönetim Paneli (Sadece ogretmen1–ogretmen5) -->
+              <div id="admin-panel" class="admin-panel" hidden>
+                <div class="admin-panel-head">
+                  <h3 class="sub-heading">Öğretmen Yönetim Paneli</h3>
+                  <button type="button" id="admin-export-all-btn" class="mini-action-btn">⬇ Tüm Sınıf Verilerini İndir (.json)</button>
                 </div>
-                <div class="p-stat-card">
-                  <span>En İyi TYT Net</span>
-                  <strong id="p-stat-tyt">0,00</strong>
+
+                <div class="profile-stats-grid">
+                  <div class="p-stat-card">
+                    <span>Kayıtlı Öğrenci</span>
+                    <strong id="admin-stat-users">0</strong>
+                  </div>
+                  <div class="p-stat-card">
+                    <span>Toplam Deneme</span>
+                    <strong id="admin-stat-exams">0</strong>
+                  </div>
+                  <div class="p-stat-card">
+                    <span>Ort. TYT Net</span>
+                    <strong id="admin-stat-tyt">0,00</strong>
+                  </div>
+                  <div class="p-stat-card">
+                    <span>Ort. AYT Net</span>
+                    <strong id="admin-stat-ayt">0,00</strong>
+                  </div>
                 </div>
-                <div class="p-stat-card">
-                  <span>En İyi AYT Net</span>
-                  <strong id="p-stat-ayt">0,00</strong>
-                </div>
-                <div class="p-stat-card">
-                  <span>Son Puan</span>
-                  <strong id="p-stat-last-score">—</strong>
-                </div>
+
+                <div id="admin-students-list" class="admin-students-list"></div>
+
+                <p class="storage-note">
+                  Bu cihaz tabanlı sürümde (<code>localStorage</code>) yalnızca bu tarayıcıda oluşturulan öğrenci kayıtları görünür. Tüm cihazlardan ortak sınıf takibi için ileride Supabase bulut veritabanı bağlanabilir.
+                </p>
               </div>
 
-              <div class="saved-header-row">
-                <h3 class="sub-heading">Kayıtlı Denemelerim</h3>
-                <button type="button" id="jump-to-calc-btn" class="mini-action-btn">+ Yeni Net Kaydet</button>
-              </div>
+              <!-- Öğrenci Kişisel Deneme Bölümü -->
+              <div id="student-panel" class="student-panel">
+                <div class="profile-stats-grid">
+                  <div class="p-stat-card">
+                    <span>Kayıtlı Deneme</span>
+                    <strong id="p-stat-count">0</strong>
+                  </div>
+                  <div class="p-stat-card">
+                    <span>En İyi TYT Net</span>
+                    <strong id="p-stat-tyt">0,00</strong>
+                  </div>
+                  <div class="p-stat-card">
+                    <span>En İyi AYT Net</span>
+                    <strong id="p-stat-ayt">0,00</strong>
+                  </div>
+                  <div class="p-stat-card">
+                    <span>Son Puan</span>
+                    <strong id="p-stat-last-score">—</strong>
+                  </div>
+                </div>
 
-              <div id="saved-exams-list" class="saved-exams-list"></div>
+                <div class="saved-header-row">
+                  <h3 class="sub-heading">Kayıtlı Denemelerim</h3>
+                  <button type="button" id="jump-to-calc-btn" class="mini-action-btn">+ Yeni Net Kaydet</button>
+                </div>
 
-              <div class="backup-row">
-                <button type="button" id="export-backup-btn" class="btn-ghost">⬇ Yedek İndir (.json)</button>
-                <label class="btn-ghost file-label">
-                  ⬆ Yedek Yükle (.json)
-                  <input type="file" id="import-backup-input" accept="application/json,.json" hidden />
-                </label>
+                <div id="saved-exams-list" class="saved-exams-list"></div>
+
+                <div class="backup-row">
+                  <button type="button" id="export-backup-btn" class="btn-ghost">⬇ Yedek İndir (.json)</button>
+                  <label class="btn-ghost file-label">
+                    ⬆ Yedek Yükle (.json)
+                    <input type="file" id="import-backup-input" accept="application/json,.json" hidden />
+                  </label>
+                </div>
+                <p class="storage-note">
+                  Not: Veriler bu cihazın tarayıcısında (<code>localStorage</code>) tutulur. Bulut senkronizasyonu gerekirse ileride Supabase / Firebase bağlantısı eklenebilir.
+                </p>
               </div>
-              <p class="storage-note">
-                Not: Veriler bu cihazın tarayıcısında (<code>localStorage</code>) tutulur. Bulut senkronizasyonu gerekirse ileride Supabase / Firebase bağlantısı eklenebilir.
-              </p>
             </div>
           </div>
         </div>
