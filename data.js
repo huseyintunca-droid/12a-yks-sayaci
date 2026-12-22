@@ -986,9 +986,9 @@ const BG_AUDIO_CONFIG = {
 
 /* Admin Yetkili 5 Öğretmen Hesabı (FNV-1a hash; düz metin şifre istemci kodunda tutulmaz) */
 const ADMIN_TEACHER_ACCOUNTS = [
-  { username: "ogretmen1", displayLabel: "Öğretmen 1", role: "admin", field: "SAY", passwordHash: "h_db79a508" },
-  { username: "ogretmen2", displayLabel: "Öğretmen 2", role: "admin", field: "EA",  passwordHash: "h_de79a9c1" },
-  { username: "ogretmen3", displayLabel: "Öğretmen 3", role: "admin", field: "SÖZ", passwordHash: "h_dd79a82e" },
-  { username: "ogretmen4", displayLabel: "Öğretmen 4", role: "admin", field: "DİL", passwordHash: "h_e079ace7" },
-  { username: "ogretmen5", displayLabel: "Öğretmen 5", role: "admin", field: "SAY", passwordHash: "h_df79ab54" }
+  { username: "ogretmen1", displayLabel: "Öğretmen 1", role: "admin", field: "SAY", passwordHash: "h_67719f2" },
+  { username: "ogretmen2", displayLabel: "Öğretmen 2", role: "admin", field: "EA",  passwordHash: "h_67719f2" },
+  { username: "ogretmen3", displayLabel: "Öğretmen 3", role: "admin", field: "SÖZ", passwordHash: "h_67719f2" },
+  { username: "ogretmen4", displayLabel: "Öğretmen 4", role: "admin", field: "DİL", passwordHash: "h_67719f2" },
+  { username: "ogretmen5", displayLabel: "Öğretmen 5", role: "admin", field: "SAY", passwordHash: "h_67719f2" }
 ];
