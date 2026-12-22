@@ -6,7 +6,7 @@
   <title>CML YKS SAYACI | 2027 Dijital Geri Sayım & Öğrenci Portalı</title>
   <meta
     name="description"
-    content="CML YKS SAYACI — 2027 YKS (TYT, AYT, YDT) canlı geri sayım sayacı, öğrenci üyeliği ile net kaydetme, puan hesaplama, günlük dua ve motivasyon, üniversite 2026 sıralamaları, Avrupa'da Erasmus+ ve çalışma müziği."
+    content="CML YKS SAYACI — 2027 YKS (TYT, AYT, YDT) canlı geri sayım sayacı, öğrenci üyeliği ile net kaydetme, puan hesaplama, günlük dua ve motivasyon, üniversite 2026 sıralamaları, Avrupa'da Erasmus+ ve arka plan müziği."
   />
 
   <!-- Tipografi: Plus Jakarta Sans + Inter + Dijital saat için Orbitron -->
@@ -731,7 +731,7 @@
         </div>
       </section>
 
-      <!-- 8. Çalışma Müziği (YouTube — iframe kapalıyken de kesintisiz çalar!) -->
+      <!-- 8. Arka Plan Müziği (Yerel MP3 • Kesintisiz Döngü) -->
       <section id="muzik-kart" class="module-box" data-module="muzik">
         <button
           type="button"
@@ -747,8 +747,8 @@
             </svg>
           </span>
           <span class="module-heading-wrap">
-            <span class="module-title">Çalışma Müziği • YouTube</span>
-            <span id="preview-muzik" class="module-preview">Sayfa açık olduğu sürece otomatik döngüde çalar</span>
+            <span class="module-title">Arka Plan Müziği</span>
+            <span id="preview-muzik" class="module-preview">Sayfa açık olduğu sürece kesintisiz döngüde çalar</span>
           </span>
           <span id="pill-muzik" class="module-pill">Hazır</span>
           <span class="module-chevron" aria-hidden="true">
@@ -758,53 +758,55 @@
           </span>
         </button>
 
-        <div id="body-muzik" class="module-body module-body-keepalive">
+        <div id="body-muzik" class="module-body">
           <div class="module-inner">
-            <div class="music-grid">
-              <div class="yt-frame-wrap">
-                <div id="yt-player-mount" class="yt-player-mount">
-                  <iframe
-                    id="yt-fallback-iframe"
-                    title="CML YKS SAYACI Çalışma Müziği"
-                    src="https://www.youtube.com/embed/bGWSNtPCJwQ?autoplay=1&loop=1&playlist=bGWSNtPCJwQ&rel=0&modestbranding=1&playsinline=1&enablejsapi=1"
-                    allow="autoplay; encrypted-media; picture-in-picture"
-                    allowfullscreen
-                  ></iframe>
+            <div class="audio-player-panel">
+              <div class="audio-top-row">
+                <div id="music-status-badge" class="music-status-badge">
+                  <span class="music-status-dot" aria-hidden="true"></span>
+                  <span id="music-status-text">Başlatmaya Hazır</span>
                 </div>
-                <div id="yt-embed-error" class="yt-embed-error" hidden>
-                  <strong>Bu video site içine gömülmeye kapalı.</strong>
-                  <p>Doğrudan YouTube'da dinleyebilir veya farklı bir YouTube bağlantısı yükleyebilirsiniz.</p>
-                  <a id="yt-error-open-link" href="https://www.youtube.com/watch?v=bGWSNtPCJwQ" target="_blank" rel="noopener noreferrer" class="btn-amber btn-sm">YouTube'da Dinle ↗</a>
-                </div>
+                <span class="module-pill pill-sm pill-amber">🔁 Kesintisiz Döngü</span>
               </div>
 
-              <div class="music-panel">
-                <div id="yt-status-badge" class="music-status-badge">
-                  <span class="music-status-dot" aria-hidden="true"></span>
-                  <span id="yt-status-text">Başlatmaya Hazır</span>
-                </div>
-                <strong id="yt-track-title" class="music-track-title">CML Çalışma Müziği</strong>
-                <div class="music-btn-row">
-                  <button type="button" id="yt-play-btn" class="btn-amber">▶ Müziği Başlat</button>
-                  <button type="button" id="yt-mute-btn" class="btn-ghost">🔊 Ses Açık</button>
-                </div>
-                <p class="storage-note">
-                  Tarayıcı kuralları nedeniyle ses ilk tıklamayla başlar; kutuyu kapatsanız da şarkı arka planda döngüde çalmaya devam eder.
-                </p>
-                <form id="yt-url-form" class="yt-url-form">
-                  <label for="yt-url-input" class="field-label">Farklı bir YouTube linki dene:</label>
-                  <div class="yt-url-row">
-                    <input type="url" id="yt-url-input" class="glass-input" placeholder="https://www.youtube.com/watch?v=..." />
-                    <button type="submit" id="yt-load-btn" class="btn-amber btn-sm">Yükle</button>
-                    <button type="button" id="yt-default-btn" class="btn-ghost btn-sm">Varsayılan</button>
-                  </div>
-                  <span id="yt-url-msg" class="yt-url-msg" hidden></span>
-                </form>
-                <div class="panel-foot-row">
-                  <span class="muted-note">🔁 Kesintisiz Tekrar</span>
-                  <a id="yt-open-link" href="https://www.youtube.com/watch?v=bGWSNtPCJwQ" target="_blank" rel="noopener noreferrer" class="accent-link">YouTube'da Aç ↗</a>
-                </div>
+              <div class="audio-btn-row">
+                <button type="button" id="music-play-btn" class="btn-amber">▶ Müziği Başlat</button>
+                <button type="button" id="music-mute-btn" class="btn-ghost">🔊 Ses Açık</button>
               </div>
+
+              <div class="audio-seek-row">
+                <span id="music-current-time" class="audio-time">0:00</span>
+                <input
+                  type="range"
+                  id="music-seek"
+                  class="audio-range"
+                  min="0"
+                  max="100"
+                  step="0.1"
+                  value="0"
+                  aria-label="Şarkı konumu"
+                />
+                <span id="music-duration" class="audio-time">0:00</span>
+              </div>
+
+              <div class="audio-volume-row">
+                <label for="music-volume" class="audio-volume-label">Ses Seviyesi</label>
+                <input
+                  type="range"
+                  id="music-volume"
+                  class="audio-range audio-volume-range"
+                  min="0"
+                  max="1"
+                  step="0.05"
+                  value="0.65"
+                  aria-label="Ses seviyesi"
+                />
+                <span id="music-volume-pct" class="audio-time">%65</span>
+              </div>
+
+              <p class="storage-note">
+                Müzik sayfa açılır açılmaz başlatılmaya çalışılır. Tarayıcı otomatik oynatmayı engellerse sayfadaki ilk tıklamanızda kendiliğinden başlar ve kutu kapalı olsa bile kesintisiz döngüde çalmaya devam eder.
+              </p>
             </div>
           </div>
         </div>
@@ -827,13 +829,16 @@
     </footer>
   </main>
 
+  <!-- Kalıcı Arka Plan MP3 Oynatıcı (kutular kapalıyken de kesintisiz çalar) -->
+  <audio id="bg-audio" src="arka-plan-muzik.mp3" loop preload="auto"></audio>
+
   <!-- Yüzen Hızlı Müzik Kontrol Düğmesi -->
   <button
     type="button"
     id="floating-music-btn"
     class="floating-music-btn"
-    aria-label="Çalışma müziğini başlat veya durdur"
-    title="Çalışma müziğini başlat / durdur"
+    aria-label="Arka plan müziğini başlat veya durdur"
+    title="Arka plan müziğini başlat / durdur"
   >
     <span class="floating-music-dot" aria-hidden="true"></span>
     <span id="floating-music-label">▶ Müzik</span>

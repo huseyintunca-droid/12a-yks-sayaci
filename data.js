@@ -977,9 +977,9 @@ const YKS_RANK_CURVES_2026 = {
   }
 };
 
-/* Varsayılan Sürekli Çalan YouTube Çalışma Müziği */
-const DEFAULT_YOUTUBE_VIDEO = {
-  id: "bGWSNtPCJwQ",
-  url: "https://www.youtube.com/watch?v=bGWSNtPCJwQ",
-  fallbackTitle: "CML Çalışma Müziği"
+/* Varsayılan Arka Plan MP3 Müziği */
+const BG_AUDIO_CONFIG = {
+  src: "arka-plan-muzik.mp3",
+  title: "CML Arka Plan Müziği",
+  defaultVolume: 0.65
 };
