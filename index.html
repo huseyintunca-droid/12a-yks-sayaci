@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>12 A YKS Sayacı | 2027 Dijital Geri Sayım Portalı</title>
+  <title>CML YKS SAYACI | 2027 Dijital Geri Sayım & Öğrenci Portalı</title>
   <meta
     name="description"
-    content="12 A YKS Sayacı — 2027 YKS (TYT, AYT, YDT) canlı dijital geri sayım sayacı, günlük değişen dua ve motivasyon paragrafları, üniversite ve bölüm bazlı 2026 ÖSYM taban sıralamaları ve Avrupa'da Erasmus+ rehberi."
+    content="CML YKS SAYACI — 2027 YKS (TYT, AYT, YDT) canlı geri sayım sayacı, öğrenci üyeliği ile net kaydetme, puan hesaplama, günlük dua ve motivasyon, üniversite 2026 sıralamaları, Avrupa'da Erasmus+ ve çalışma müziği."
   />
 
-  <!-- ÖSYM sitesinde tanımlı tipografi (Outfit & Inter) + Dijital saat rakam fontu (Orbitron) -->
+  <!-- Tipografi: Plus Jakarta Sans + Inter + Dijital saat için Orbitron -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Outfit:wght@500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
     rel="stylesheet"
   />
 
@@ -22,425 +22,339 @@
   <script src="app.js" defer></script>
 </head>
 <body>
-  <!-- Üst Kurumsal Başlık (ÖSYM iki katmanlı header yapısından esinlenilmiştir) -->
-  <header class="site-header">
-    <div class="header-utility">
-      <div class="utility-left">
-        <span class="utility-dot" aria-hidden="true"></span>
-        <span>2027 YKS Geri Sayım Portalı</span>
-      </div>
-      <div class="utility-right">
-        <span id="live-date-display" class="live-date-text">--</span>
-        <span class="utility-divider" aria-hidden="true"></span>
+  <!-- Ortam Dekoratif Işıkları -->
+  <div class="ambient-blob ambient-blob-top" aria-hidden="true"></div>
+  <div class="ambient-blob ambient-blob-bottom" aria-hidden="true"></div>
+
+  <!-- Arka Plan Silik Canlı Sayaç Fonu -->
+  <div class="bg-watermark-clock" aria-hidden="true">
+    <div class="bg-clock-digits">
+      <span id="bg-cd-days">000</span>
+      <span class="bg-colon">:</span>
+      <span id="bg-cd-hours">00</span>
+      <span class="bg-colon">:</span>
+      <span id="bg-cd-minutes">00</span>
+      <span class="bg-colon">:</span>
+      <span id="bg-cd-seconds">00</span>
+    </div>
+    <span id="bg-clock-sub" class="bg-clock-sub">2027 YKS • TYT GERİ SAYIM</span>
+  </div>
+
+  <!-- Ana Merkez İçerik -->
+  <main id="top" class="page-shell">
+    <!-- Üst Hero Bölümü (yksmaster.com.tr merkez estetiği) -->
+    <header class="landing-hero">
+      <div class="hero-top-meta">
+        <span id="live-date-display" class="hero-meta-item">--</span>
+        <span class="hero-meta-sep" aria-hidden="true">•</span>
         <a
           href="https://www.osym.gov.tr/"
           target="_blank"
           rel="noopener noreferrer"
-          class="utility-link"
+          class="hero-meta-link"
         >
           osym.gov.tr ↗
         </a>
       </div>
-    </div>
 
-    <div class="header-main-bar">
-      <div class="header-left-cta">
-        <a href="#puan-hesaplama-kart" class="calc-nav-pill">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="4" y="2" width="16" height="20" rx="2" />
-            <line x1="8" y1="6" x2="16" y2="6" />
-            <line x1="8" y1="10" x2="10" y2="10" />
-            <line x1="14" y1="10" x2="16" y2="10" />
-            <line x1="8" y1="14" x2="10" y2="14" />
-            <line x1="14" y1="14" x2="16" y2="14" />
-            <line x1="8" y1="18" x2="16" y2="18" />
-          </svg>
-          <span>Puan Hesapla ↓</span>
-        </a>
+      <div class="hero-badge" aria-hidden="true">
+        <span>CML</span>
       </div>
 
-      <a href="#top" class="brand-link" aria-label="12 A YKS Sayacı Ana Sayfa">
-        <span class="brand-emblem" aria-hidden="true">
-          <svg viewBox="0 0 48 48" width="56" height="56" fill="none">
-            <circle cx="24" cy="24" r="21" fill="#F7A400" />
-            <path d="M24 3A21 21 0 0 1 45 24H24V3Z" fill="#0E104B" />
-            <circle cx="24" cy="24" r="9.5" fill="#FFFFFF" />
-            <path d="M24 18.5V24L28 26.5" stroke="#191D88" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
+      <h1 class="hero-title">CML YKS SAYACI</h1>
+      <p class="hero-subtitle">
+        2027 YKS Geri Sayım, Puan Hesaplama ve Öğrenci Takip Portalı
+      </p>
+
+      <div class="hero-live-bar">
+        <div class="hero-session-pills" role="tablist" aria-label="Hızlı oturum seçimi">
+          <button type="button" role="tab" aria-selected="true" class="hero-s-pill active" data-session="tyt">TYT</button>
+          <button type="button" role="tab" aria-selected="false" class="hero-s-pill" data-session="ayt">AYT</button>
+          <button type="button" role="tab" aria-selected="false" class="hero-s-pill" data-session="ydt">YDT</button>
+        </div>
+
+        <span id="hero-countdown-pill" class="hero-info-pill">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span id="hero-countdown-text">-- Gün • 19 Haz 2027</span>
         </span>
-        <span class="brand-title"><span class="brand-name-accent">12 A</span> YKS Sayacı</span>
-      </a>
 
-      <div class="header-cta-wrap">
-        <a href="#sayac-kart" class="exam-date-pill" id="header-exam-pill">
-          <span class="pill-dot" aria-hidden="true"></span>
-          <span id="header-exam-pill-text">19 Haziran 2027 • 10:15</span>
-        </a>
+        <button type="button" id="hero-auth-btn" class="hero-auth-pill">
+          <span aria-hidden="true">👤</span>
+          <span id="hero-auth-label">Öğrenci Girişi / Üye Ol</span>
+        </button>
       </div>
-    </div>
-  </header>
+    </header>
 
-  <!-- Ana İçerik Grid (Masaüstü: 3 sütun × 2 satır) -->
-  <main id="top" class="dashboard-main">
-    <div class="dashboard-grid">
-      <!-- SOL ÜST: Günlük Değişen Motivasyon Paragrafı -->
-      <section
-        id="motivasyon-kart"
-        class="card card-motivation"
-        aria-labelledby="motivation-heading"
-      >
-        <div class="card-header">
-          <div class="card-title-group">
-            <div class="icon-tile" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 2L14.9 8.6L22 9.3L16.6 14L18.2 21L12 17.3L5.8 21L7.4 14L2 9.3L9.1 8.6L12 2Z" />
-              </svg>
-            </div>
-            <div>
-              <h2 id="motivation-heading" class="card-title">Günün Motivasyonu</h2>
-              <span id="motivation-date-pill" class="date-pill">Bugün</span>
-            </div>
-          </div>
+    <!-- Alt Alta Dizilen Cam Kutular (8 Modül) -->
+    <div class="modules-stack">
+      <!-- 1. Canlı Dijital YKS Sayacı -->
+      <section id="sayac-kart" class="module-box" data-module="sayac">
+        <button
+          type="button"
+          class="module-trigger"
+          aria-expanded="false"
+          aria-controls="body-sayac"
+        >
+          <span class="module-icon icon-amber" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="13" r="8" />
+              <path d="M12 9v4l2.5 2.5" />
+              <path d="M9 2h6" />
+            </svg>
+          </span>
+          <span class="module-heading-wrap">
+            <span class="module-title">Canlı Dijital YKS Sayacı</span>
+            <span id="preview-sayac" class="module-preview">TYT • 19 Haziran 2027 Cumartesi • 10:15</span>
+          </span>
+          <span id="pill-sayac" class="module-pill pill-amber">--g --s --d</span>
+          <span class="module-chevron" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </span>
+        </button>
 
-          <div class="day-controls" role="group" aria-label="Motivasyon günü değiştir">
-            <button type="button" class="day-btn" id="mot-prev" title="Önceki gün" aria-label="Önceki günün motivasyonu">‹</button>
-            <button type="button" class="day-btn day-btn-today" id="mot-today" title="Bugüne dön">Bugün</button>
-            <button type="button" class="day-btn" id="mot-next" title="Sonraki gün" aria-label="Sonraki günün motivasyonu">›</button>
-          </div>
-        </div>
-
-        <div class="card-body motivation-body">
-          <h3 id="motivation-title" class="content-subtitle"></h3>
-          <p id="motivation-text" class="content-paragraph"></p>
-
-          <div class="focus-callout">
-            <span class="focus-label">Günün Odağı</span>
-            <p id="motivation-focus" class="focus-text"></p>
-          </div>
-        </div>
-      </section>
-
-      <!-- ORTA: Dijital Saat Formatında YKS Geri Sayım Sayacı (2 satır kaplar) -->
-      <section
-        id="sayac-kart"
-        class="card card-countdown"
-        aria-labelledby="countdown-heading"
-      >
-        <div class="countdown-top-bar">
-          <div class="countdown-title-wrap">
-            <span class="official-badge">ÖSYM 2027 Takvimi</span>
-            <h1 id="countdown-heading" class="countdown-heading">YKS'ye Kalan Süre</h1>
-          </div>
-
-          <div class="session-tabs" role="tablist" aria-label="YKS Oturum Seçimi">
-            <button
-              type="button"
-              role="tab"
-              aria-selected="true"
-              class="session-tab active"
-              data-session="tyt"
-            >
-              TYT <span class="tab-sub">1. Oturum</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected="false"
-              class="session-tab"
-              data-session="ayt"
-            >
-              AYT <span class="tab-sub">2. Oturum</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected="false"
-              class="session-tab"
-              data-session="ydt"
-            >
-              YDT <span class="tab-sub">3. Oturum</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Dijital Saat Ekranı -->
-        <div class="digital-clock-bezel" aria-live="polite" aria-atomic="true">
-          <div class="digital-clock-screen">
-            <div class="clock-status-row">
-              <span class="clock-indicator">
-                <span class="pulse-dot" aria-hidden="true"></span>
-                <span id="session-badge-label">TYT • TEMEL YETERLİLİK TESTİ</span>
-              </span>
-              <span id="clock-live-now" class="clock-live-time">TSİ --:--:--</span>
+        <div id="body-sayac" class="module-body">
+          <div class="module-inner">
+            <div class="session-tabs" role="tablist" aria-label="YKS Oturum Seçimi">
+              <button type="button" role="tab" aria-selected="true" class="session-tab active" data-session="tyt">
+                TYT <span class="tab-sub">1. Oturum</span>
+              </button>
+              <button type="button" role="tab" aria-selected="false" class="session-tab" data-session="ayt">
+                AYT <span class="tab-sub">2. Oturum</span>
+              </button>
+              <button type="button" role="tab" aria-selected="false" class="session-tab" data-session="ydt">
+                YDT <span class="tab-sub">3. Oturum</span>
+              </button>
             </div>
 
-            <div id="clock-digits-area" class="clock-digits-grid">
-              <div class="time-unit time-unit-days">
-                <span id="cd-days" class="digit-value">000</span>
-                <span class="digit-label">GÜN</span>
+            <div class="digital-clock-bezel" aria-live="polite" aria-atomic="true">
+              <div class="clock-status-row">
+                <span class="clock-indicator">
+                  <span class="live-dot" aria-hidden="true"></span>
+                  <span id="session-badge-label">TYT • TEMEL YETERLİLİK TESTİ</span>
+                </span>
+                <span id="clock-live-now" class="clock-live-time">TSİ --:--:--</span>
               </div>
 
-              <span class="digit-separator" aria-hidden="true">:</span>
-
-              <div class="time-unit">
-                <span id="cd-hours" class="digit-value">00</span>
-                <span class="digit-label">SAAT</span>
+              <div id="clock-digits-area" class="clock-digits-grid">
+                <div class="time-unit time-unit-days">
+                  <span id="cd-days" class="digit-value">000</span>
+                  <span class="digit-label">GÜN</span>
+                </div>
+                <span class="digit-separator" aria-hidden="true">:</span>
+                <div class="time-unit">
+                  <span id="cd-hours" class="digit-value">00</span>
+                  <span class="digit-label">SAAT</span>
+                </div>
+                <span class="digit-separator" aria-hidden="true">:</span>
+                <div class="time-unit">
+                  <span id="cd-minutes" class="digit-value">00</span>
+                  <span class="digit-label">DAKİKA</span>
+                </div>
+                <span class="digit-separator" aria-hidden="true">:</span>
+                <div class="time-unit time-unit-seconds">
+                  <span id="cd-seconds" class="digit-value">00</span>
+                  <span class="digit-label">SANİYE</span>
+                </div>
               </div>
 
-              <span class="digit-separator" aria-hidden="true">:</span>
-
-              <div class="time-unit">
-                <span id="cd-minutes" class="digit-value">00</span>
-                <span class="digit-label">DAKİKA</span>
+              <div id="clock-finished-msg" class="clock-finished" hidden>
+                <span class="finished-title">Sınav Başladı / Tamamlandı</span>
+                <span class="finished-sub">Tüm adaylara başarılar dileriz.</span>
               </div>
 
-              <span class="digit-separator" aria-hidden="true">:</span>
-
-              <div class="time-unit time-unit-seconds">
-                <span id="cd-seconds" class="digit-value">00</span>
-                <span class="digit-label">SANİYE</span>
+              <div class="clock-date-row">
+                <span id="session-date-label">19 Haziran 2027 Cumartesi • Saat 10:15 (TSİ)</span>
               </div>
             </div>
 
-            <div id="clock-finished-msg" class="clock-finished" hidden>
-              <span class="finished-title">Sınav Başladı / Tamamlandı</span>
-              <span class="finished-sub">Tüm adaylara başarılar dileriz.</span>
+            <div class="stats-strip">
+              <div class="stat-item">
+                <span class="stat-label">Kalan Hafta</span>
+                <strong id="stat-weeks" class="stat-value">--</strong>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">Toplam Saat</span>
+                <strong id="stat-total-hours" class="stat-value">--</strong>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">Hazırlık İlerlemesi</span>
+                <strong id="stat-progress-pct" class="stat-value">%--</strong>
+              </div>
             </div>
 
-            <div class="clock-date-row">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="3" y="4" width="18" height="18" rx="2" />
-                <line x1="16" y1="2" x2="16" y2="6" />
-                <line x1="8" y1="2" x2="8" y2="6" />
-                <line x1="3" y1="10" x2="21" y2="10" />
-              </svg>
-              <span id="session-date-label">19 Haziran 2027 Cumartesi • Saat 10:15 (TSİ)</span>
+            <div class="progress-block">
+              <div class="progress-meta">
+                <span>1 Eylül 2026</span>
+                <span id="progress-caption">Hazırlık dönemi</span>
+                <span id="progress-end-label">19 Haziran 2027</span>
+              </div>
+              <div
+                class="progress-track"
+                role="progressbar"
+                id="progress-bar-role"
+                aria-label="Hazırlık yılı ilerleme yüzdesi"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+              >
+                <div id="progress-fill" class="progress-fill"></div>
+              </div>
             </div>
-          </div>
-        </div>
-
-        <!-- İkincil İstatistikler -->
-        <div class="stats-strip">
-          <div class="stat-item">
-            <span class="stat-label">Kalan Hafta</span>
-            <strong id="stat-weeks" class="stat-value">--</strong>
-          </div>
-          <div class="stat-divider" aria-hidden="true"></div>
-          <div class="stat-item">
-            <span class="stat-label">Toplam Saat</span>
-            <strong id="stat-total-hours" class="stat-value">--</strong>
-          </div>
-          <div class="stat-divider" aria-hidden="true"></div>
-          <div class="stat-item">
-            <span class="stat-label">Hazırlık İlerlemesi</span>
-            <strong id="stat-progress-pct" class="stat-value">%--</strong>
-          </div>
-        </div>
-
-        <!-- İlerleme Çubuğu -->
-        <div class="progress-block">
-          <div class="progress-meta">
-            <span>1 Eylül 2026</span>
-            <span id="progress-caption">Hazırlık dönemi</span>
-            <span id="progress-end-label">19 Haziran 2027</span>
-          </div>
-          <div
-            class="progress-track"
-            role="progressbar"
-            id="progress-bar-role"
-            aria-label="Hazırlık yılı ilerleme yüzdesi"
-            aria-valuemin="0"
-            aria-valuemax="100"
-            aria-valuenow="0"
-          >
-            <div id="progress-fill" class="progress-fill"></div>
           </div>
         </div>
       </section>
 
-      <!-- SAĞ ÜST: Günlük Değişen Dua Kutusu -->
-      <section
-        id="dua-kart"
-        class="card card-dua"
-        aria-labelledby="dua-heading"
-      >
-        <div class="card-header">
-          <div class="card-title-group">
-            <div class="icon-tile icon-tile-amber" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-              </svg>
-            </div>
-            <div>
-              <h2 id="dua-heading" class="card-title">Günün Duası</h2>
-              <span id="dua-date-pill" class="date-pill">Bugün</span>
-            </div>
-          </div>
+      <!-- 2. Öğrenci Üyeliği & Kayıtlı Netlerim -->
+      <section id="uyelik-kart" class="module-box" data-module="uyelik">
+        <button
+          type="button"
+          class="module-trigger"
+          aria-expanded="false"
+          aria-controls="body-uyelik"
+        >
+          <span class="module-icon icon-blue" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M19 8v6M22 11h-6" />
+            </svg>
+          </span>
+          <span class="module-heading-wrap">
+            <span class="module-title">Öğrenci Üyeliği & Kayıtlı Netlerim</span>
+            <span id="preview-uyelik" class="module-preview">Üye ol, deneme netlerini ve puanlarını kaydet</span>
+          </span>
+          <span id="pill-uyelik" class="module-pill">Giriş Yap</span>
+          <span class="module-chevron" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </span>
+        </button>
 
-          <div class="day-controls" role="group" aria-label="Dua günü değiştir">
-            <button type="button" class="day-btn" id="dua-prev" title="Önceki gün" aria-label="Önceki günün duası">‹</button>
-            <button type="button" class="day-btn day-btn-today" id="dua-today" title="Bugüne dön">Bugün</button>
-            <button type="button" class="day-btn" id="dua-next" title="Sonraki gün" aria-label="Sonraki günün duası">›</button>
-          </div>
-        </div>
+        <div id="body-uyelik" class="module-body">
+          <div class="module-inner">
+            <div id="auth-notice" class="notice-banner" hidden></div>
 
-        <div class="card-body dua-body">
-          <h3 id="dua-title" class="content-subtitle"></h3>
-          <blockquote class="dua-quote-box">
-            <p id="dua-text" class="dua-text"></p>
-          </blockquote>
-          <div class="dua-footer">
-            <span id="dua-theme" class="dua-theme-tag"></span>
-            <span id="dua-source" class="dua-source"></span>
+            <!-- Giriş Yapılmamış Görünüm -->
+            <div id="auth-logged-out">
+              <div class="pill-tabs auth-tabs" role="tablist" aria-label="Üyelik sekmeleri">
+                <button type="button" role="tab" aria-selected="true" class="pill-tab active" data-auth-tab="register">Üye Ol</button>
+                <button type="button" role="tab" aria-selected="false" class="pill-tab" data-auth-tab="login">Giriş Yap</button>
+              </div>
+
+              <!-- Üye Ol Formu -->
+              <form id="register-form" class="auth-form">
+                <div class="form-grid-2">
+                  <div class="field-group">
+                    <label for="reg-name" class="field-label">Ad Soyad</label>
+                    <input type="text" id="reg-name" class="glass-input" placeholder="Örn: Zeynep Kaya" required />
+                  </div>
+                  <div class="field-group">
+                    <label for="reg-username" class="field-label">Kullanıcı Adı</label>
+                    <input type="text" id="reg-username" class="glass-input" placeholder="Örn: zeynepcml" required />
+                  </div>
+                  <div class="field-group">
+                    <label for="reg-field" class="field-label">Hedef Alan</label>
+                    <select id="reg-field" class="glass-select">
+                      <option value="SAY">Sayısal (SAY)</option>
+                      <option value="EA">Eşit Ağırlık (EA)</option>
+                      <option value="SÖZ">Sözel (SÖZ)</option>
+                      <option value="DİL">Yabancı Dil (DİL)</option>
+                    </select>
+                  </div>
+                  <div class="field-group">
+                    <label for="reg-password" class="field-label">Şifre (en az 4 karakter)</label>
+                    <input type="password" id="reg-password" class="glass-input" minlength="4" placeholder="••••" required />
+                  </div>
+                </div>
+                <button type="submit" class="btn-amber">Hesap Oluştur ve Giriş Yap</button>
+              </form>
+
+              <!-- Giriş Yap Formu -->
+              <form id="login-form" class="auth-form" hidden>
+                <div class="form-grid-2">
+                  <div class="field-group">
+                    <label for="login-username" class="field-label">Kullanıcı Adı</label>
+                    <input type="text" id="login-username" class="glass-input" placeholder="Kullanıcı adınız" required />
+                  </div>
+                  <div class="field-group">
+                    <label for="login-password" class="field-label">Şifre</label>
+                    <input type="password" id="login-password" class="glass-input" placeholder="••••" required />
+                  </div>
+                </div>
+                <button type="submit" class="btn-amber">Giriş Yap</button>
+              </form>
+
+              <p class="storage-note">
+                Üyelik ve kaydedilen netler <strong>bu tarayıcıda/cihazda ücretsiz ve güvenle</strong> saklanır. Farklı cihaza taşımak için giriş yaptıktan sonra <em>Yedek İndir / Yükle (.json)</em> özelliğini kullanabilirsiniz.
+              </p>
+            </div>
+
+            <!-- Giriş Yapılmış Görünüm -->
+            <div id="auth-logged-in" hidden>
+              <div class="profile-head">
+                <div class="profile-info">
+                  <span id="profile-avatar" class="profile-avatar">C</span>
+                  <div>
+                    <strong id="profile-name" class="profile-name">--</strong>
+                    <span id="profile-meta" class="profile-meta">@-- • --</span>
+                  </div>
+                </div>
+                <button type="button" id="logout-btn" class="btn-ghost">Çıkış Yap</button>
+              </div>
+
+              <div class="profile-stats-grid">
+                <div class="p-stat-card">
+                  <span>Kayıtlı Deneme</span>
+                  <strong id="p-stat-count">0</strong>
+                </div>
+                <div class="p-stat-card">
+                  <span>En İyi TYT Net</span>
+                  <strong id="p-stat-tyt">0,00</strong>
+                </div>
+                <div class="p-stat-card">
+                  <span>En İyi AYT Net</span>
+                  <strong id="p-stat-ayt">0,00</strong>
+                </div>
+                <div class="p-stat-card">
+                  <span>Son Puan</span>
+                  <strong id="p-stat-last-score">—</strong>
+                </div>
+              </div>
+
+              <div class="saved-header-row">
+                <h3 class="sub-heading">Kayıtlı Denemelerim</h3>
+                <button type="button" id="jump-to-calc-btn" class="mini-action-btn">+ Yeni Net Kaydet</button>
+              </div>
+
+              <div id="saved-exams-list" class="saved-exams-list"></div>
+
+              <div class="backup-row">
+                <button type="button" id="export-backup-btn" class="btn-ghost">⬇ Yedek İndir (.json)</button>
+                <label class="btn-ghost file-label">
+                  ⬆ Yedek Yükle (.json)
+                  <input type="file" id="import-backup-input" accept="application/json,.json" hidden />
+                </label>
+              </div>
+              <p class="storage-note">
+                Not: Veriler bu cihazın tarayıcısında (<code>localStorage</code>) tutulur. Bulut senkronizasyonu gerekirse ileride Supabase / Firebase bağlantısı eklenebilir.
+              </p>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- SOL ALT: Üniversitede Avrupa'da Erasmus+ Bilgilendirme Kutusu -->
-      <section
-        id="erasmus-kart"
-        class="card card-erasmus"
-        aria-labelledby="erasmus-heading"
-      >
-        <div class="card-header">
-          <div class="card-title-group">
-            <div class="icon-tile" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10" />
-                <line x1="2" y1="12" x2="22" y2="12" />
-                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-              </svg>
-            </div>
-            <div>
-              <h2 id="erasmus-heading" class="card-title">Avrupa'da Erasmus+</h2>
-              <span class="subtitle-caption">Üniversitede Öğrenim Hareketliliği</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="pill-tabs erasmus-tabs" role="tablist" aria-label="Erasmus bilgi sekmeleri">
-          <button type="button" role="tab" aria-selected="true" class="pill-tab active" data-erasmus="kentler">Kentler</button>
-          <button type="button" role="tab" aria-selected="false" class="pill-tab" data-erasmus="sartlar">Şartlar</button>
-          <button type="button" role="tab" aria-selected="false" class="pill-tab" data-erasmus="hibeler">Hibeler</button>
-          <button type="button" role="tab" aria-selected="false" class="pill-tab" data-erasmus="surec">Süreç</button>
-        </div>
-
-        <div id="erasmus-content" class="card-body erasmus-body" aria-live="polite"></div>
-
-        <div class="erasmus-foot">
-          <span class="erasmus-note">Kaynak: Türkiye Ulusal Ajansı (2026 esasları)</span>
-          <a
-            href="https://turnaportal.ua.gov.tr/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="mini-link"
-          >
-            TURNA Portal ↗
-          </a>
-        </div>
-      </section>
-
-      <!-- SAĞ ALT: Üniversite → Bölüm → 2026 ÖSYM Taban Sıralaması Seçici -->
-      <section
-        id="universiteler-kart"
-        class="card card-universities"
-        aria-labelledby="uni-heading"
-      >
-        <div class="card-header">
-          <div class="card-title-group">
-            <div class="icon-tile" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
-                <path d="M6 12v5c3 3 9 3 12 0v-5" />
-              </svg>
-            </div>
-            <div>
-              <h2 id="uni-heading" class="card-title">Üniversite & Bölüm 2026 Sıralama</h2>
-              <span class="subtitle-caption">2026 ÖSYM / YÖK Atlas Yerleştirme Verileri</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="selector-stack">
-          <!-- Sekme 1: Üniversite Seçimi -->
-          <div class="selector-step">
-            <div class="selector-label-row">
-              <label for="uni-select" class="selector-label">
-                <span class="step-badge">1</span>
-                <span>Üniversite Seçin</span>
-              </label>
-              <span id="uni-count-badge" class="lang-count-badge">18 Üniversite</span>
-            </div>
-            <div class="select-wrap">
-              <select id="uni-select" class="selector-select" aria-label="Üniversite seçiniz"></select>
-            </div>
-          </div>
-
-          <!-- Sekme 2: Bölüm Seçimi -->
-          <div class="selector-step">
-            <div class="selector-label-row">
-              <label for="dept-select" class="selector-label">
-                <span class="step-badge">2</span>
-                <span>Bölüm Seçin</span>
-              </label>
-              <span id="dept-count-badge" class="lang-dept-badge">-- Bölüm</span>
-            </div>
-            <div class="select-wrap">
-              <select id="dept-select" class="selector-select" aria-label="Bölüm seçiniz"></select>
-            </div>
-          </div>
-
-          <!-- Sekme 3: Seçilen Bölümün 2026 ÖSYM Taban Sıralaması -->
-          <div class="ranking-result-box" aria-live="polite" aria-atomic="true">
-            <div class="result-top-row">
-              <span class="result-eyebrow">
-                <span class="step-badge step-badge-amber">3</span>
-                <span>2026 ÖSYM Taban Sıralaması</span>
-              </span>
-              <span id="res-score-type" class="score-type-pill score-say">SAY</span>
-            </div>
-
-            <div class="result-target">
-              <span id="res-uni-name" class="result-uni">--</span>
-              <strong id="res-dept-name" class="result-dept">--</strong>
-            </div>
-
-            <div class="result-rank-panel">
-              <span id="res-rank-value" class="result-rank-digits">--</span>
-              <span class="result-rank-suffix">. sıra</span>
-            </div>
-
-            <div class="result-meta-row">
-              <span id="res-city" class="result-meta-pill">--</span>
-              <span id="res-uni-type" class="result-meta-pill">--</span>
-              <span id="res-year" class="result-meta-pill result-meta-pill-amber">2026 ÖSYM</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="uni-foot">
-          <span class="erasmus-note">Kaynak: 2026 ÖSYM / YÖK Atlas</span>
-          <a
-            href="https://yokatlas.yok.gov.tr/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="mini-link"
-          >
-            yokatlas.yok.gov.tr ↗
-          </a>
-        </div>
-      </section>
-    </div>
-
-    <!-- TAM GENİŞLİK: TYT & AYT YKS Puan Hesaplama (yks-puan.hesaplama.net 2026 Sistemi) -->
-    <section
-      id="puan-hesaplama-kart"
-      class="card card-calculator"
-      aria-labelledby="calc-heading"
-    >
-      <div class="calc-card-header">
-        <div class="card-title-group">
-          <div class="icon-tile icon-tile-amber" aria-hidden="true">
+      <!-- 3. TYT & AYT Puan Hesaplama -->
+      <section id="puan-hesaplama-kart" class="module-box" data-module="hesaplama">
+        <button
+          type="button"
+          class="module-trigger"
+          aria-expanded="false"
+          aria-controls="body-hesaplama"
+        >
+          <span class="module-icon icon-amber" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="4" y="2" width="16" height="20" rx="2" />
               <line x1="8" y1="6" x2="16" y2="6" />
@@ -452,266 +366,465 @@
               <line x1="16" y1="14" x2="16.01" y2="14" />
               <line x1="8" y1="18" x2="16" y2="18" />
             </svg>
-          </div>
-          <div>
-            <h2 id="calc-heading" class="calc-main-title">YKS Puan Hesaplama <span class="calc-title-tag">TYT • AYT • YDT</span></h2>
-            <span class="subtitle-caption">
-              <a href="https://yks-puan.hesaplama.net/" target="_blank" rel="noopener noreferrer" class="mini-link">yks-puan.hesaplama.net</a>
-              2026 YKS hesaplama sistemi ve tahmini sıralama aralıklarıyla uyumlu
-            </span>
-          </div>
-        </div>
+          </span>
+          <span class="module-heading-wrap">
+            <span class="module-title">TYT & AYT Puan Hesaplama</span>
+            <span class="module-preview">yks-puan.hesaplama.net 2026 sistemi • Netlerini kaydet</span>
+          </span>
+          <span class="module-pill">TYT • AYT • YDT</span>
+          <span class="module-chevron" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </span>
+        </button>
 
-        <div class="calc-header-actions">
-          <button type="button" class="calc-ghost-btn" id="calc-sample-btn">Örnek Doldur</button>
-          <button type="button" class="calc-ghost-btn" id="calc-reset-btn">Sıfırla</button>
-        </div>
-      </div>
-
-      <div class="calc-layout">
-        <!-- SOL: Girdi Formu -->
-        <form id="calc-form" class="calc-inputs-col" novalidate>
-          <!-- 1. OBP / Diploma Notu Kutusu -->
-          <div class="calc-group calc-obp-group">
-            <div class="calc-group-head">
-              <h3 class="calc-group-title">Diploma Notu / OBP</h3>
-              <span id="calc-obp-preview" class="lang-count-badge">OBP: —</span>
+        <div id="body-hesaplama" class="module-body">
+          <div class="module-inner">
+            <div class="calc-top-actions">
+              <span class="calc-ref-note">
+                Referans: <a href="https://yks-puan.hesaplama.net/" target="_blank" rel="noopener noreferrer" class="accent-link">yks-puan.hesaplama.net ↗</a> (2026 katsayıları)
+              </span>
+              <div class="calc-btn-group">
+                <button type="button" class="btn-ghost btn-sm" id="calc-sample-btn">Örnek Doldur</button>
+                <button type="button" class="btn-ghost btn-sm" id="calc-reset-btn">Sıfırla</button>
+              </div>
             </div>
 
-            <div class="obp-row">
-              <div class="obp-input-wrap">
-                <label for="calc-obp" class="obp-label">Diploma Notu (50–100) veya OBP (250–500)</label>
+            <form id="calc-form" class="calc-form-stack" novalidate>
+              <!-- OBP / Diploma Notu -->
+              <div class="inner-panel">
+                <div class="panel-head-row">
+                  <h3 class="sub-heading">Diploma Notu / OBP</h3>
+                  <span id="calc-obp-preview" class="module-pill pill-sm">OBP: —</span>
+                </div>
+                <div class="obp-grid">
+                  <div class="field-group">
+                    <label for="calc-obp" class="field-label">Diploma Notu (50–100) veya OBP (250–500)</label>
+                    <input
+                      id="calc-obp"
+                      type="number"
+                      step="0.01"
+                      min="50"
+                      max="500"
+                      placeholder="Örn: 85 veya 425"
+                      class="glass-input"
+                    />
+                  </div>
+                  <div class="obp-checks">
+                    <label class="calc-check">
+                      <input type="checkbox" id="calc-broken-obp" />
+                      <span>Önceki yıl bir programa yerleştim <strong>(Kırık OBP • 0,06)</strong></span>
+                    </label>
+                    <label class="calc-check">
+                      <input type="checkbox" id="calc-extra-obp" />
+                      <span>Meslek lisesi / ilgili alan ek puanı <strong>(+0,06)</strong></span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TYT -->
+              <div class="inner-panel">
+                <div class="panel-head-row">
+                  <h3 class="sub-heading">TYT — Temel Yeterlilik Testi <small>(120 Soru)</small></h3>
+                  <span id="tyt-total-net" class="module-pill pill-sm pill-amber">0,00 Net</span>
+                </div>
+                <div class="test-table-head">
+                  <span>Test</span><span>Doğru</span><span>Yanlış</span><span>Net</span>
+                </div>
+                <div id="calc-tyt-fields" class="test-rows"></div>
+              </div>
+
+              <!-- AYT & YDT -->
+              <div class="inner-panel">
+                <div class="panel-head-row">
+                  <h3 class="sub-heading">AYT & YDT — Alan Yeterlilik Testleri</h3>
+                  <span id="ayt-total-net" class="module-pill pill-sm">AYT: 0,00 Net</span>
+                </div>
+
+                <div class="ayt-stack">
+                  <div class="ayt-block">
+                    <h4 class="ayt-subtitle">AYT Sayısal <small>(80 Soru)</small></h4>
+                    <div class="test-table-head"><span>Test</span><span>D</span><span>Y</span><span>Net</span></div>
+                    <div id="calc-ayt-say-fields" class="test-rows"></div>
+                  </div>
+                  <div class="ayt-block">
+                    <h4 class="ayt-subtitle">Edebiyat – Sosyal 1 <small>(40 Soru)</small></h4>
+                    <div class="test-table-head"><span>Test</span><span>D</span><span>Y</span><span>Net</span></div>
+                    <div id="calc-ayt-ea-fields" class="test-rows"></div>
+                  </div>
+                  <div class="ayt-block">
+                    <h4 class="ayt-subtitle">Sosyal Bilimler 2 <small>(40 Soru)</small></h4>
+                    <div class="test-table-head"><span>Test</span><span>D</span><span>Y</span><span>Net</span></div>
+                    <div id="calc-ayt-soz-fields" class="test-rows"></div>
+                  </div>
+                  <div class="ayt-block">
+                    <h4 class="ayt-subtitle">YDT — Yabancı Dil <small>(80 Soru)</small></h4>
+                    <div class="test-table-head"><span>Test</span><span>D</span><span>Y</span><span>Net</span></div>
+                    <div id="calc-ydt-fields" class="test-rows"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="calc-warning" class="calc-warning" role="alert" hidden></div>
+
+              <!-- Hesaplama & Hesaba Kaydetme Çubuğu -->
+              <div class="calc-save-bar">
                 <input
-                  id="calc-obp"
-                  type="number"
-                  step="0.01"
-                  min="50"
-                  max="500"
-                  placeholder="Örn: 85 veya 425"
-                  class="calc-number-input obp-input"
+                  type="text"
+                  id="calc-exam-name"
+                  class="glass-input save-name-input"
+                  placeholder="Deneme adı (örn: TYT-AYT Deneme 1)"
                 />
+                <button type="button" id="calc-save-btn" class="btn-amber">💾 Netleri Hesabıma Kaydet</button>
+                <button type="submit" id="calc-submit-btn" class="btn-blue">Puanı Hesapla</button>
               </div>
+              <div id="calc-save-msg" class="save-feedback" hidden></div>
+            </form>
 
-              <div class="obp-checks">
-                <label class="calc-check">
-                  <input type="checkbox" id="calc-broken-obp" />
-                  <span>Önceki yıl bir programa yerleştim <strong>(Kırık OBP • 0,06)</strong></span>
-                </label>
-                <label class="calc-check">
-                  <input type="checkbox" id="calc-extra-obp" />
-                  <span>Meslek lisesi / ilgili alan ek puanı <strong>(+0,06)</strong></span>
-                </label>
-              </div>
-            </div>
-          </div>
-
-          <!-- 2. TYT Testleri -->
-          <div class="calc-group">
-            <div class="calc-group-head">
-              <h3 class="calc-group-title">TYT — Temel Yeterlilik Testi <small>(120 Soru)</small></h3>
-              <span id="tyt-total-net" class="lang-dept-badge">0,00 Net</span>
-            </div>
-            <div class="test-table-head">
-              <span>Test</span>
-              <span>Doğru</span>
-              <span>Yanlış</span>
-              <span>Net</span>
-            </div>
-            <div id="calc-tyt-fields" class="test-rows"></div>
-          </div>
-
-          <!-- 3. AYT & YDT Testleri -->
-          <div class="calc-group">
-            <div class="calc-group-head">
-              <h3 class="calc-group-title">AYT & YDT — Alan Yeterlilik Testleri</h3>
-              <span id="ayt-total-net" class="lang-dept-badge lang-dept-amber">AYT: 0,00 Net</span>
-            </div>
-
-            <div class="ayt-subgrids">
-              <div class="ayt-subcard">
-                <h4 class="ayt-subtitle">AYT Sayısal <small>(80 Soru)</small></h4>
-                <div class="test-table-head compact-head">
-                  <span>Test</span><span>D</span><span>Y</span><span>Net</span>
+            <!-- Sonuçlar -->
+            <div class="calc-results-box" aria-live="polite">
+              <div class="results-summary-strip">
+                <div class="res-sum-tile">
+                  <span>TYT Net</span>
+                  <strong id="res-tyt-net">0,00</strong>
                 </div>
-                <div id="calc-ayt-say-fields" class="test-rows"></div>
+                <div class="res-sum-tile">
+                  <span>AYT Net</span>
+                  <strong id="res-ayt-net">0,00</strong>
+                </div>
+                <div class="res-sum-tile">
+                  <span>OBP Katkısı</span>
+                  <strong id="res-aobp-val">—</strong>
+                </div>
               </div>
 
-              <div class="ayt-subcard">
-                <h4 class="ayt-subtitle">Edebiyat – Sosyal 1 <small>(40 Soru)</small></h4>
-                <div class="test-table-head compact-head">
-                  <span>Test</span><span>D</span><span>Y</span><span>Net</span>
-                </div>
-                <div id="calc-ayt-ea-fields" class="test-rows"></div>
-              </div>
+              <div id="calc-score-cards" class="score-cards-grid"></div>
 
-              <div class="ayt-subcard">
-                <h4 class="ayt-subtitle">Sosyal Bilimler 2 <small>(40 Soru)</small></h4>
-                <div class="test-table-head compact-head">
-                  <span>Test</span><span>D</span><span>Y</span><span>Net</span>
-                </div>
-                <div id="calc-ayt-soz-fields" class="test-rows"></div>
+              <div class="calc-results-foot">
+                <button type="button" id="calc-copy-btn" class="btn-amber btn-sm">Sonuçları Kopyala</button>
+                <a href="https://yks-puan.hesaplama.net/" target="_blank" rel="noopener noreferrer" class="accent-link">hesaplama.net ↗</a>
               </div>
-
-              <div class="ayt-subcard">
-                <h4 class="ayt-subtitle">YDT — Yabancı Dil <small>(80 Soru)</small></h4>
-                <div class="test-table-head compact-head">
-                  <span>Test</span><span>D</span><span>Y</span><span>Net</span>
-                </div>
-                <div id="calc-ydt-fields" class="test-rows"></div>
-                <p class="ydt-hint">Doğrudan net girmek için Doğru kutusuna neti yazıp Yanlış'ı boş bırakabilirsiniz.</p>
-              </div>
+              <p class="storage-note">
+                Puanlar 2026 tahmini katsayılarıyla hesaplanır. Resmî sonuç için ÖSYM belgesini esas alınız.
+              </p>
             </div>
           </div>
+        </div>
+      </section>
 
-          <div id="calc-warning" class="calc-warning" role="alert" hidden></div>
+      <!-- 4. Üniversite & Bölüm 2026 Sıralama -->
+      <section id="universiteler-kart" class="module-box" data-module="universiteler">
+        <button
+          type="button"
+          class="module-trigger"
+          aria-expanded="false"
+          aria-controls="body-universiteler"
+        >
+          <span class="module-icon icon-blue" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+              <path d="M6 12v5c3 3 9 3 12 0v-5" />
+            </svg>
+          </span>
+          <span class="module-heading-wrap">
+            <span class="module-title">Üniversite & Bölüm 2026 Sıralama</span>
+            <span class="module-preview">18 Üniversite • 102 Bölüm • ÖSYM / YÖK Atlas</span>
+          </span>
+          <span class="module-pill">2026 Taban</span>
+          <span class="module-chevron" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </span>
+        </button>
 
-          <div class="calc-submit-bar">
-            <button type="submit" class="calc-submit-btn" id="calc-submit-btn">
-              Puanı Hesapla
-            </button>
-            <span class="calc-auto-hint">Değer girdikçe sonuçlar anlık güncellenir.</span>
-          </div>
-        </form>
-
-        <!-- SAĞ: ÖSYM Koyu Lacivert Sonuç Paneli -->
-        <aside class="calc-results-col" aria-live="polite">
-          <div class="calc-results-top">
-            <span class="calc-results-eyebrow">2026 YKS Hesaplama Sonuçları</span>
-            <div class="calc-summary-strip">
-              <div class="calc-sum-item">
-                <span>TYT Net</span>
-                <strong id="res-tyt-net">0,00</strong>
+        <div id="body-universiteler" class="module-body">
+          <div class="module-inner">
+            <div class="selector-stack">
+              <div class="inner-panel">
+                <div class="panel-head-row">
+                  <label for="uni-select" class="sub-heading selector-title">
+                    <span class="step-badge">1</span>
+                    <span>Üniversite Seçin</span>
+                  </label>
+                  <span id="uni-count-badge" class="module-pill pill-sm">18 Üniversite</span>
+                </div>
+                <select id="uni-select" class="glass-select" aria-label="Üniversite seçiniz"></select>
               </div>
-              <div class="calc-sum-item">
-                <span>AYT Net</span>
-                <strong id="res-ayt-net">0,00</strong>
+
+              <div class="inner-panel">
+                <div class="panel-head-row">
+                  <label for="dept-select" class="sub-heading selector-title">
+                    <span class="step-badge">2</span>
+                    <span>Bölüm Seçin</span>
+                  </label>
+                  <span id="dept-count-badge" class="module-pill pill-sm">-- Bölüm</span>
+                </div>
+                <select id="dept-select" class="glass-select" aria-label="Bölüm seçiniz"></select>
               </div>
-              <div class="calc-sum-item">
-                <span>OBP Katkısı</span>
-                <strong id="res-aobp-val">—</strong>
+
+              <div class="ranking-result-box" aria-live="polite" aria-atomic="true">
+                <div class="result-top-row">
+                  <span class="result-eyebrow">
+                    <span class="step-badge step-badge-amber">3</span>
+                    <span>2026 ÖSYM Taban Sıralaması</span>
+                  </span>
+                  <span id="res-score-type" class="score-type-pill score-say">SAY</span>
+                </div>
+                <div class="result-target">
+                  <span id="res-uni-name" class="result-uni">--</span>
+                  <strong id="res-dept-name" class="result-dept">--</strong>
+                </div>
+                <div class="result-rank-panel">
+                  <span id="res-rank-value" class="result-rank-digits">--</span>
+                  <span class="result-rank-suffix">. sıra</span>
+                </div>
+                <div class="result-meta-row">
+                  <span id="res-city" class="result-meta-pill">--</span>
+                  <span id="res-uni-type" class="result-meta-pill">--</span>
+                  <span class="result-meta-pill result-meta-pill-amber">2026 ÖSYM</span>
+                </div>
               </div>
             </div>
+
+            <div class="panel-foot-row">
+              <span class="muted-note">Kaynak: 2026 ÖSYM / YÖK Atlas</span>
+              <a href="https://yokatlas.yok.gov.tr/" target="_blank" rel="noopener noreferrer" class="accent-link">yokatlas.yok.gov.tr ↗</a>
+            </div>
           </div>
+        </div>
+      </section>
 
-          <div id="calc-score-cards" class="score-cards-list"></div>
+      <!-- 5. Günün Motivasyonu -->
+      <section id="motivasyon-kart" class="module-box" data-module="motivasyon">
+        <button
+          type="button"
+          class="module-trigger"
+          aria-expanded="false"
+          aria-controls="body-motivasyon"
+        >
+          <span class="module-icon icon-amber" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L14.9 8.6L22 9.3L16.6 14L18.2 21L12 17.3L5.8 21L7.4 14L2 9.3L9.1 8.6L12 2Z" />
+            </svg>
+          </span>
+          <span class="module-heading-wrap">
+            <span class="module-title">Günün Motivasyonu</span>
+            <span id="preview-motivasyon" class="module-preview">Her gün değişen çalışma ve başarı rehberi</span>
+          </span>
+          <span id="motivation-date-pill" class="module-pill">Bugün</span>
+          <span class="module-chevron" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </span>
+        </button>
 
-          <div class="calc-results-foot">
-            <button type="button" id="calc-copy-btn" class="calc-copy-btn">Sonuçları Kopyala</button>
-            <a
-              href="https://yks-puan.hesaplama.net/"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="calc-ext-link"
-            >
-              hesaplama.net ↗
-            </a>
+        <div id="body-motivasyon" class="module-body">
+          <div class="module-inner">
+            <div class="inner-controls-row">
+              <h3 id="motivation-title" class="content-subtitle"></h3>
+              <div class="day-controls" role="group" aria-label="Motivasyon günü değiştir">
+                <button type="button" class="day-btn" id="mot-prev" title="Önceki gün" aria-label="Önceki günün motivasyonu">‹</button>
+                <button type="button" class="day-btn day-btn-today" id="mot-today" title="Bugüne dön">Bugün</button>
+                <button type="button" class="day-btn" id="mot-next" title="Sonraki gün" aria-label="Sonraki günün motivasyonu">›</button>
+              </div>
+            </div>
+            <p id="motivation-text" class="content-paragraph"></p>
+            <div class="focus-callout">
+              <span class="focus-label">Günün Odağı</span>
+              <p id="motivation-focus" class="focus-text"></p>
+            </div>
           </div>
-          <p class="calc-disclaimer">
-            Puanlar 2026 katsayı tahminiyle hesaplanır; sınav zorluğu ve standart sapmaya göre küçük farklılık gösterebilir. Resmî sonuç için ÖSYM belgesini esas alınız.
-          </p>
-        </aside>
-      </div>
-    </section>
+        </div>
+      </section>
 
-    <!-- TAM GENİŞLİK: Sürekli Çalan YouTube Çalışma Müziği -->
-    <section
-      id="muzik-kart"
-      class="card card-music"
-      aria-labelledby="music-heading"
-    >
-      <div class="card-header music-card-header">
-        <div class="card-title-group">
-          <div class="icon-tile" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <!-- 6. Günün Duası -->
+      <section id="dua-kart" class="module-box" data-module="dua">
+        <button
+          type="button"
+          class="module-trigger"
+          aria-expanded="false"
+          aria-controls="body-dua"
+        >
+          <span class="module-icon icon-blue" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+          </span>
+          <span class="module-heading-wrap">
+            <span class="module-title">Günün Duası</span>
+            <span id="preview-dua" class="module-preview">Her gün yenilenen zihin açıklığı ve başarı duası</span>
+          </span>
+          <span id="dua-date-pill" class="module-pill">Bugün</span>
+          <span class="module-chevron" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </span>
+        </button>
+
+        <div id="body-dua" class="module-body">
+          <div class="module-inner">
+            <div class="inner-controls-row">
+              <h3 id="dua-title" class="content-subtitle"></h3>
+              <div class="day-controls" role="group" aria-label="Dua günü değiştir">
+                <button type="button" class="day-btn" id="dua-prev" title="Önceki gün" aria-label="Önceki günün duası">‹</button>
+                <button type="button" class="day-btn day-btn-today" id="dua-today" title="Bugüne dön">Bugün</button>
+                <button type="button" class="day-btn" id="dua-next" title="Sonraki gün" aria-label="Sonraki günün duası">›</button>
+              </div>
+            </div>
+            <blockquote class="dua-quote-box">
+              <p id="dua-text" class="dua-text"></p>
+            </blockquote>
+            <div class="panel-foot-row">
+              <span id="dua-theme" class="module-pill pill-sm pill-amber"></span>
+              <span id="dua-source" class="muted-note"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. Avrupa'da Erasmus+ -->
+      <section id="erasmus-kart" class="module-box" data-module="erasmus">
+        <button
+          type="button"
+          class="module-trigger"
+          aria-expanded="false"
+          aria-controls="body-erasmus"
+        >
+          <span class="module-icon icon-amber" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="2" y1="12" x2="22" y2="12" />
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+            </svg>
+          </span>
+          <span class="module-heading-wrap">
+            <span class="module-title">Avrupa'da Erasmus+</span>
+            <span id="preview-erasmus" class="module-preview">Avrupa'nın en büyük 15 kenti • Şartlar & Hibeler</span>
+          </span>
+          <span class="module-pill">15 Kent</span>
+          <span class="module-chevron" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </span>
+        </button>
+
+        <div id="body-erasmus" class="module-body">
+          <div class="module-inner">
+            <div class="pill-tabs erasmus-tabs" role="tablist" aria-label="Erasmus bilgi sekmeleri">
+              <button type="button" role="tab" aria-selected="true" class="pill-tab active" data-erasmus="kentler">Kentler</button>
+              <button type="button" role="tab" aria-selected="false" class="pill-tab" data-erasmus="sartlar">Şartlar</button>
+              <button type="button" role="tab" aria-selected="false" class="pill-tab" data-erasmus="hibeler">Hibeler</button>
+              <button type="button" role="tab" aria-selected="false" class="pill-tab" data-erasmus="surec">Süreç</button>
+            </div>
+            <div id="erasmus-content" aria-live="polite"></div>
+            <div class="panel-foot-row">
+              <span class="muted-note">Kaynak: Türkiye Ulusal Ajansı (2026 esasları)</span>
+              <a href="https://turnaportal.ua.gov.tr/" target="_blank" rel="noopener noreferrer" class="accent-link">TURNA Portal ↗</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. Çalışma Müziği (YouTube — iframe kapalıyken de kesintisiz çalar!) -->
+      <section id="muzik-kart" class="module-box" data-module="muzik">
+        <button
+          type="button"
+          class="module-trigger"
+          aria-expanded="false"
+          aria-controls="body-muzik"
+        >
+          <span class="module-icon icon-blue" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M9 18V5l12-2v13" />
               <circle cx="6" cy="18" r="3" />
               <circle cx="18" cy="16" r="3" />
             </svg>
-          </div>
-          <div>
-            <h2 id="music-heading" class="card-title">Çalışma Müziği • YouTube</h2>
-            <span class="subtitle-caption">Sayfa açık olduğu sürece otomatik döngüde çalar</span>
-          </div>
-        </div>
-        <span class="lang-count-badge">🔁 Sürekli Döngü</span>
-      </div>
+          </span>
+          <span class="module-heading-wrap">
+            <span class="module-title">Çalışma Müziği • YouTube</span>
+            <span id="preview-muzik" class="module-preview">Sayfa açık olduğu sürece otomatik döngüde çalar</span>
+          </span>
+          <span id="pill-muzik" class="module-pill">Hazır</span>
+          <span class="module-chevron" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </span>
+        </button>
 
-      <div class="music-layout">
-        <!-- Sol: 16:9 YouTube Gömülü Oynatıcı -->
-        <div class="yt-frame-wrap">
-          <div id="yt-player-mount" class="yt-player-mount">
-            <iframe
-              id="yt-fallback-iframe"
-              title="12 A Çalışma Müziği YouTube Oynatıcı"
-              src="https://www.youtube.com/embed/bGWSNtPCJwQ?autoplay=1&loop=1&playlist=bGWSNtPCJwQ&rel=0&modestbranding=1&playsinline=1&enablejsapi=1"
-              allow="autoplay; encrypted-media; picture-in-picture"
-              allowfullscreen
-            ></iframe>
-          </div>
-          <div id="yt-embed-error" class="yt-embed-error" hidden>
-            <strong>Bu video site içine gömülmeye kapalı.</strong>
-            <p>YouTube video sahibi dış sitede oynatmayı kapatmış olabilir. Doğrudan YouTube'da dinleyebilir veya farklı bir YouTube bağlantısı yükleyebilirsiniz.</p>
-            <a id="yt-error-open-link" href="https://www.youtube.com/watch?v=bGWSNtPCJwQ" target="_blank" rel="noopener noreferrer" class="yt-error-btn">YouTube'da Dinle ↗</a>
-          </div>
-        </div>
+        <div id="body-muzik" class="module-body module-body-keepalive">
+          <div class="module-inner">
+            <div class="music-grid">
+              <div class="yt-frame-wrap">
+                <div id="yt-player-mount" class="yt-player-mount">
+                  <iframe
+                    id="yt-fallback-iframe"
+                    title="CML YKS SAYACI Çalışma Müziği"
+                    src="https://www.youtube.com/embed/bGWSNtPCJwQ?autoplay=1&loop=1&playlist=bGWSNtPCJwQ&rel=0&modestbranding=1&playsinline=1&enablejsapi=1"
+                    allow="autoplay; encrypted-media; picture-in-picture"
+                    allowfullscreen
+                  ></iframe>
+                </div>
+                <div id="yt-embed-error" class="yt-embed-error" hidden>
+                  <strong>Bu video site içine gömülmeye kapalı.</strong>
+                  <p>Doğrudan YouTube'da dinleyebilir veya farklı bir YouTube bağlantısı yükleyebilirsiniz.</p>
+                  <a id="yt-error-open-link" href="https://www.youtube.com/watch?v=bGWSNtPCJwQ" target="_blank" rel="noopener noreferrer" class="btn-amber btn-sm">YouTube'da Dinle ↗</a>
+                </div>
+              </div>
 
-        <!-- Sağ: ÖSYM Koyu Lacivert Kontrol Paneli -->
-        <div class="music-controls-panel">
-          <div class="music-status-row">
-            <span id="yt-status-badge" class="music-status-badge">
-              <span class="music-status-dot" aria-hidden="true"></span>
-              <span id="yt-status-text">Başlatmaya Hazır</span>
-            </span>
-          </div>
-
-          <div class="music-track-info">
-            <span class="music-track-label">Seçili Parça</span>
-            <strong id="yt-track-title" class="music-track-title">12 A Çalışma Müziği</strong>
-          </div>
-
-          <div class="music-btn-row">
-            <button type="button" id="yt-play-btn" class="music-primary-btn">
-              ▶ Müziği Başlat
-            </button>
-            <button type="button" id="yt-mute-btn" class="music-secondary-btn">
-              🔊 Ses Açık
-            </button>
-          </div>
-
-          <p class="music-autoplay-note">
-            Tarayıcı kuralları nedeniyle sesli otomatik oynatma ilk tıklamayla başlar; şarkı bittiğinde otomatik başa sarar.
-          </p>
-
-          <form id="yt-url-form" class="yt-url-form">
-            <label for="yt-url-input" class="yt-url-label">Farklı bir YouTube linki dene:</label>
-            <div class="yt-url-row">
-              <input
-                type="url"
-                id="yt-url-input"
-                class="yt-url-input"
-                placeholder="https://www.youtube.com/watch?v=..."
-              />
-              <button type="submit" id="yt-load-btn" class="yt-mini-btn">Yükle</button>
-              <button type="button" id="yt-default-btn" class="yt-mini-btn yt-mini-ghost">Varsayılan</button>
+              <div class="music-panel">
+                <div id="yt-status-badge" class="music-status-badge">
+                  <span class="music-status-dot" aria-hidden="true"></span>
+                  <span id="yt-status-text">Başlatmaya Hazır</span>
+                </div>
+                <strong id="yt-track-title" class="music-track-title">CML Çalışma Müziği</strong>
+                <div class="music-btn-row">
+                  <button type="button" id="yt-play-btn" class="btn-amber">▶ Müziği Başlat</button>
+                  <button type="button" id="yt-mute-btn" class="btn-ghost">🔊 Ses Açık</button>
+                </div>
+                <p class="storage-note">
+                  Tarayıcı kuralları nedeniyle ses ilk tıklamayla başlar; kutuyu kapatsanız da şarkı arka planda döngüde çalmaya devam eder.
+                </p>
+                <form id="yt-url-form" class="yt-url-form">
+                  <label for="yt-url-input" class="field-label">Farklı bir YouTube linki dene:</label>
+                  <div class="yt-url-row">
+                    <input type="url" id="yt-url-input" class="glass-input" placeholder="https://www.youtube.com/watch?v=..." />
+                    <button type="submit" id="yt-load-btn" class="btn-amber btn-sm">Yükle</button>
+                    <button type="button" id="yt-default-btn" class="btn-ghost btn-sm">Varsayılan</button>
+                  </div>
+                  <span id="yt-url-msg" class="yt-url-msg" hidden></span>
+                </form>
+                <div class="panel-foot-row">
+                  <span class="muted-note">🔁 Kesintisiz Tekrar</span>
+                  <a id="yt-open-link" href="https://www.youtube.com/watch?v=bGWSNtPCJwQ" target="_blank" rel="noopener noreferrer" class="accent-link">YouTube'da Aç ↗</a>
+                </div>
+              </div>
             </div>
-            <span id="yt-url-msg" class="yt-url-msg" hidden></span>
-          </form>
-
-          <div class="music-foot-row">
-            <span class="music-loop-tag">🔁 Kesintisiz Tekrar Açık</span>
-            <a
-              id="yt-open-link"
-              href="https://www.youtube.com/watch?v=bGWSNtPCJwQ"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="calc-ext-link"
-            >
-              YouTube'da Aç ↗
-            </a>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
+
+    <!-- Alt Bilgi -->
+    <footer class="site-footer">
+      <div class="footer-brand">CML YKS SAYACI</div>
+      <nav class="footer-links" aria-label="Resmî Kaynaklar">
+        <a href="https://www.osym.gov.tr/" target="_blank" rel="noopener noreferrer">ÖSYM</a>
+        <a href="https://ais.osym.gov.tr/" target="_blank" rel="noopener noreferrer">AİS</a>
+        <a href="https://yokatlas.yok.gov.tr/" target="_blank" rel="noopener noreferrer">YÖK Atlas</a>
+        <a href="https://turnaportal.ua.gov.tr/" target="_blank" rel="noopener noreferrer">TURNA Portal</a>
+        <a href="https://yks-puan.hesaplama.net/" target="_blank" rel="noopener noreferrer">hesaplama.net</a>
+      </nav>
+      <p class="footer-note">
+        2027 YKS Bağımsız Öğrenci Portalı • Sınav tarihleri ve kesin puanlar için her zaman ÖSYM kılavuzunu esas alınız.
+      </p>
+    </footer>
   </main>
 
   <!-- Yüzen Hızlı Müzik Kontrol Düğmesi -->
@@ -725,56 +838,5 @@
     <span class="floating-music-dot" aria-hidden="true"></span>
     <span id="floating-music-label">▶ Müzik</span>
   </button>
-
-  <!-- Alt Kurumsal Footer (ÖSYM koyu lacivert #0E104B footer yapısından esinlenilmiştir) -->
-  <footer class="site-footer">
-    <div class="footer-inner">
-      <div class="footer-col footer-col-brand">
-        <div class="footer-brand">
-          <svg viewBox="0 0 48 48" width="32" height="32" fill="none" aria-hidden="true">
-            <circle cx="24" cy="24" r="21" fill="#F7A400" />
-            <path d="M24 3A21 21 0 0 1 45 24H24V3Z" fill="#232563" />
-            <circle cx="24" cy="24" r="9.5" fill="#0E104B" />
-            <path d="M24 18.5V24L28 26.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-          <span class="footer-brand-name">12 A YKS Sayacı</span>
-        </div>
-        <p class="footer-desc">
-          12 A sınıfı için günlük dua, motivasyon, Avrupa'da Erasmus+ rehberi ve üniversite-bölüm
-          bazlı 2026 ÖSYM yerleştirme taban sıralamalarını bir araya getiren bağımsız öğrenci portalı.
-        </p>
-      </div>
-
-      <div class="footer-col">
-        <h4 class="fw-title">Hızlı Erişim</h4>
-        <ul class="footer-links">
-          <li><a href="#sayac-kart">Dijital Geri Sayım Sayacı</a></li>
-          <li><a href="#motivasyon-kart">Günün Motivasyonu</a></li>
-          <li><a href="#dua-kart">Günün Duası</a></li>
-          <li><a href="#erasmus-kart">Avrupa'da Erasmus+</a></li>
-          <li><a href="#universiteler-kart">Üniversite & Bölüm 2026 Sıralama</a></li>
-          <li><a href="#puan-hesaplama-kart">YKS Puan Hesaplama</a></li>
-          <li><a href="#muzik-kart">Çalışma Müziği (YouTube)</a></li>
-        </ul>
-      </div>
-
-      <div class="footer-col">
-        <h4 class="fw-title">Resmî Kaynaklar</h4>
-        <ul class="footer-links">
-          <li><a href="https://www.osym.gov.tr/" target="_blank" rel="noopener noreferrer">ÖSYM Resmî Web Sitesi</a></li>
-          <li><a href="https://ais.osym.gov.tr/" target="_blank" rel="noopener noreferrer">ÖSYM Aday İşlemleri (AİS)</a></li>
-          <li><a href="https://www.ua.gov.tr/" target="_blank" rel="noopener noreferrer">Türkiye Ulusal Ajansı</a></li>
-          <li><a href="https://turnaportal.ua.gov.tr/" target="_blank" rel="noopener noreferrer">TURNA Portal</a></li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="footer-bottom">
-      <p class="copyright-text">
-        Renk ve tipografi paleti ÖSYM resmî sitesinden esinlenilmiştir; resmî bir ÖSYM sitesi değildir.
-        Sınav tarihleri için her zaman ÖSYM kılavuzunu esas alınız.
-      </p>
-    </div>
-  </footer>
 </body>
 </html>

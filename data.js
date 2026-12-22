@@ -981,5 +981,5 @@ const YKS_RANK_CURVES_2026 = {
 const DEFAULT_YOUTUBE_VIDEO = {
   id: "bGWSNtPCJwQ",
   url: "https://www.youtube.com/watch?v=bGWSNtPCJwQ",
-  fallbackTitle: "12 A Çalışma Müziği"
+  fallbackTitle: "CML Çalışma Müziği"
 };

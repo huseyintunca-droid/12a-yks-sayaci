@@ -1,5 +1,7 @@
 /* ==========================================================================
-   YKS 2027 Gün Sayacı — Etkileşim ve Canlı Zamanlayıcı Mantığı
+   CML YKS SAYACI — Ana Uygulama Mantığı
+   Canlı Arka Plan Sayaç + Modül Kutuları + Öğrenci Üyeliği & Net Kayıt +
+   2026 Puan Hesaplama + Üniversite Seçici + Dua/Motivasyon/Erasmus + YouTube
    ========================================================================== */
 
 (() => {
@@ -7,6 +9,8 @@
 
   const DAY_MS = 86_400_000;
   const PREP_START_MS = new Date(PREP_START_ISO).getTime();
+  const USERS_STORAGE_KEY = "cml_yks_users_v1";
+  const SESSION_STORAGE_KEY = "cml_yks_active_user_v1";
 
   const state = {
     sessionKey: "tyt",
@@ -14,22 +18,33 @@
     motivationOffset: 0,
     cityOffset: 0,
     erasmusTab: "kentler",
+    authTab: "register",
     lastRenderedDayKey: ""
   };
 
-  /* Yardımcı Tarih Fonksiyonları */
+  /* Yardımcı Tarih ve Format Fonksiyonları */
   function getLocalDayKey(date = new Date()) {
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
   }
 
   function getLocalDayIndex(offset = 0) {
     const now = new Date();
-    const utcMidnight = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-    return Math.floor(utcMidnight / DAY_MS) + offset;
+    return Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / DAY_MS) + offset;
   }
 
   function positiveMod(n, m) {
     return ((n % m) + m) % m;
+  }
+
+  function pad(num, length = 2) {
+    return String(num).padStart(length, "0");
+  }
+
+  function formatTrNumber(val, decimals = 2) {
+    return val.toLocaleString("tr-TR", {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals
+    });
   }
 
   function formatRelativeDateLabel(offset) {
@@ -56,11 +71,7 @@
         second: "2-digit"
       }).format(date);
     } catch {
-      return date.toLocaleTimeString("tr-TR", {
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit"
-      });
+      return date.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
     }
   }
 
@@ -74,23 +85,45 @@
         weekday: "long"
       }).format(date);
     } catch {
-      return date.toLocaleDateString("tr-TR", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-        weekday: "long"
-      });
+      return date.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric", weekday: "long" });
     }
   }
 
-  function pad(num, length = 2) {
-    return String(num).padStart(length, "0");
+  function simpleHash(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i += 1) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return `h_${(h >>> 0).toString(16)}`;
+  }
+
+  function escapeHtml(text) {
+    return String(text || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
   }
 
   /* DOM Referansları */
   const el = {
     liveDateDisplay: document.getElementById("live-date-display"),
-    headerExamPillText: document.getElementById("header-exam-pill-text"),
+    heroCountdownText: document.getElementById("hero-countdown-text"),
+    heroAuthBtn: document.getElementById("hero-auth-btn"),
+    heroAuthLabel: document.getElementById("hero-auth-label"),
+    sessionButtons: document.querySelectorAll("[data-session]"),
+
+    // Arka Plan Silik Sayaç
+    bgCdDays: document.getElementById("bg-cd-days"),
+    bgCdHours: document.getElementById("bg-cd-hours"),
+    bgCdMinutes: document.getElementById("bg-cd-minutes"),
+    bgCdSeconds: document.getElementById("bg-cd-seconds"),
+    bgClockSub: document.getElementById("bg-clock-sub"),
+
+    // Modül 1: Dijital Sayaç
+    previewSayac: document.getElementById("preview-sayac"),
+    pillSayac: document.getElementById("pill-sayac"),
     sessionBadgeLabel: document.getElementById("session-badge-label"),
     sessionDateLabel: document.getElementById("session-date-label"),
     clockLiveNow: document.getElementById("clock-live-now"),
@@ -107,44 +140,36 @@
     progressCaption: document.getElementById("progress-caption"),
     progressBarRole: document.getElementById("progress-bar-role"),
     progressFill: document.getElementById("progress-fill"),
-    sessionTabs: document.querySelectorAll(".session-tab"),
 
-    // Motivasyon
-    motDatePill: document.getElementById("motivation-date-pill"),
-    motTitle: document.getElementById("motivation-title"),
-    motText: document.getElementById("motivation-text"),
-    motFocus: document.getElementById("motivation-focus"),
-    motPrev: document.getElementById("mot-prev"),
-    motToday: document.getElementById("mot-today"),
-    motNext: document.getElementById("mot-next"),
+    // Modül 2: Öğrenci Üyeliği
+    previewUyelik: document.getElementById("preview-uyelik"),
+    pillUyelik: document.getElementById("pill-uyelik"),
+    authNotice: document.getElementById("auth-notice"),
+    authLoggedOut: document.getElementById("auth-logged-out"),
+    authLoggedIn: document.getElementById("auth-logged-in"),
+    authTabs: document.querySelectorAll("[data-auth-tab]"),
+    registerForm: document.getElementById("register-form"),
+    loginForm: document.getElementById("login-form"),
+    regName: document.getElementById("reg-name"),
+    regUsername: document.getElementById("reg-username"),
+    regField: document.getElementById("reg-field"),
+    regPassword: document.getElementById("reg-password"),
+    loginUsername: document.getElementById("login-username"),
+    loginPassword: document.getElementById("login-password"),
+    profileAvatar: document.getElementById("profile-avatar"),
+    profileName: document.getElementById("profile-name"),
+    profileMeta: document.getElementById("profile-meta"),
+    logoutBtn: document.getElementById("logout-btn"),
+    pStatCount: document.getElementById("p-stat-count"),
+    pStatTyt: document.getElementById("p-stat-tyt"),
+    pStatAyt: document.getElementById("p-stat-ayt"),
+    pStatLastScore: document.getElementById("p-stat-last-score"),
+    jumpToCalcBtn: document.getElementById("jump-to-calc-btn"),
+    savedExamsList: document.getElementById("saved-exams-list"),
+    exportBackupBtn: document.getElementById("export-backup-btn"),
+    importBackupInput: document.getElementById("import-backup-input"),
 
-    // Dua
-    duaDatePill: document.getElementById("dua-date-pill"),
-    duaTitle: document.getElementById("dua-title"),
-    duaText: document.getElementById("dua-text"),
-    duaTheme: document.getElementById("dua-theme"),
-    duaSource: document.getElementById("dua-source"),
-    duaPrev: document.getElementById("dua-prev"),
-    duaToday: document.getElementById("dua-today"),
-    duaNext: document.getElementById("dua-next"),
-
-    // Erasmus+
-    erasmusTabs: document.querySelectorAll("[data-erasmus]"),
-    erasmusContent: document.getElementById("erasmus-content"),
-
-    // Üniversite & Bölüm 2026 Sıralama Seçicisi
-    uniCountBadge: document.getElementById("uni-count-badge"),
-    uniSelect: document.getElementById("uni-select"),
-    deptCountBadge: document.getElementById("dept-count-badge"),
-    deptSelect: document.getElementById("dept-select"),
-    resScoreType: document.getElementById("res-score-type"),
-    resUniName: document.getElementById("res-uni-name"),
-    resDeptName: document.getElementById("res-dept-name"),
-    resRankValue: document.getElementById("res-rank-value"),
-    resCity: document.getElementById("res-city"),
-    resUniType: document.getElementById("res-uni-type"),
-
-    // YKS Puan Hesaplama
+    // Modül 3: Puan Hesaplama
     calcForm: document.getElementById("calc-form"),
     calcObp: document.getElementById("calc-obp"),
     calcObpPreview: document.getElementById("calc-obp-preview"),
@@ -160,13 +185,56 @@
     calcWarning: document.getElementById("calc-warning"),
     calcSampleBtn: document.getElementById("calc-sample-btn"),
     calcResetBtn: document.getElementById("calc-reset-btn"),
+    calcExamName: document.getElementById("calc-exam-name"),
+    calcSaveBtn: document.getElementById("calc-save-btn"),
+    calcSaveMsg: document.getElementById("calc-save-msg"),
     calcCopyBtn: document.getElementById("calc-copy-btn"),
     resTytNet: document.getElementById("res-tyt-net"),
     resAytNet: document.getElementById("res-ayt-net"),
     resAobpVal: document.getElementById("res-aobp-val"),
     calcScoreCards: document.getElementById("calc-score-cards"),
 
-    // YouTube Müzik Oynatıcı
+    // Modül 4: Üniversite Seçici
+    uniCountBadge: document.getElementById("uni-count-badge"),
+    uniSelect: document.getElementById("uni-select"),
+    deptCountBadge: document.getElementById("dept-count-badge"),
+    deptSelect: document.getElementById("dept-select"),
+    resScoreType: document.getElementById("res-score-type"),
+    resUniName: document.getElementById("res-uni-name"),
+    resDeptName: document.getElementById("res-dept-name"),
+    resRankValue: document.getElementById("res-rank-value"),
+    resCity: document.getElementById("res-city"),
+    resUniType: document.getElementById("res-uni-type"),
+
+    // Modül 5: Motivasyon
+    previewMotivasyon: document.getElementById("preview-motivasyon"),
+    motDatePill: document.getElementById("motivation-date-pill"),
+    motTitle: document.getElementById("motivation-title"),
+    motText: document.getElementById("motivation-text"),
+    motFocus: document.getElementById("motivation-focus"),
+    motPrev: document.getElementById("mot-prev"),
+    motToday: document.getElementById("mot-today"),
+    motNext: document.getElementById("mot-next"),
+
+    // Modül 6: Dua
+    previewDua: document.getElementById("preview-dua"),
+    duaDatePill: document.getElementById("dua-date-pill"),
+    duaTitle: document.getElementById("dua-title"),
+    duaText: document.getElementById("dua-text"),
+    duaTheme: document.getElementById("dua-theme"),
+    duaSource: document.getElementById("dua-source"),
+    duaPrev: document.getElementById("dua-prev"),
+    duaToday: document.getElementById("dua-today"),
+    duaNext: document.getElementById("dua-next"),
+
+    // Modül 7: Erasmus+
+    previewErasmus: document.getElementById("preview-erasmus"),
+    erasmusTabs: document.querySelectorAll("[data-erasmus]"),
+    erasmusContent: document.getElementById("erasmus-content"),
+
+    // Modül 8: YouTube
+    pillMuzik: document.getElementById("pill-muzik"),
+    previewMuzik: document.getElementById("preview-muzik"),
     ytPlayBtn: document.getElementById("yt-play-btn"),
     ytMuteBtn: document.getElementById("yt-mute-btn"),
     ytStatusBadge: document.getElementById("yt-status-badge"),
@@ -183,7 +251,32 @@
     floatingMusicLabel: document.getElementById("floating-music-label")
   };
 
-  /* 1. Canlı Dijital Geri Sayım */
+  /* Modül Aç / Kapat Kontrolleri */
+  function setModuleOpen(moduleId, isOpen, scrollIntoView = false) {
+    const box = document.getElementById(moduleId);
+    if (!box) return;
+    const trigger = box.querySelector(".module-trigger");
+    box.classList.toggle("is-open", isOpen);
+    if (trigger) trigger.setAttribute("aria-expanded", String(isOpen));
+    if (isOpen && scrollIntoView) {
+      window.setTimeout(() => {
+        box.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 60);
+    }
+  }
+
+  function initModuleAccordions() {
+    document.querySelectorAll(".module-box").forEach((box) => {
+      const trigger = box.querySelector(".module-trigger");
+      if (!trigger) return;
+      trigger.addEventListener("click", () => {
+        const nextOpen = !box.classList.contains("is-open");
+        setModuleOpen(box.id, nextOpen, false);
+      });
+    });
+  }
+
+  /* 1. Canlı Dijital Sayaç (Ön Plan + Silik Arka Plan Fonu) */
   function updateCountdown() {
     const now = new Date();
     const nowMs = now.getTime();
@@ -195,12 +288,19 @@
     el.clockLiveNow.textContent = `TSİ ${formatIstanbulClock(now)}`;
     el.sessionBadgeLabel.textContent = session.badge;
     el.sessionDateLabel.textContent = session.displayDate;
-    el.headerExamPillText.textContent = session.shortDate;
     el.progressEndLabel.textContent = session.endLabel;
+    el.previewSayac.textContent = `${session.shortLabel} • ${session.displayDate}`;
+    el.bgClockSub.textContent = `2027 YKS • ${session.shortLabel} GERİ SAYIM`;
 
     if (diffMs <= 0) {
+      el.bgCdDays.textContent = "000";
+      el.bgCdHours.textContent = "00";
+      el.bgCdMinutes.textContent = "00";
+      el.bgCdSeconds.textContent = "00";
       el.clockDigitsArea.hidden = true;
       el.clockFinishedMsg.hidden = false;
+      el.pillSayac.textContent = "Sınav Günü";
+      el.heroCountdownText.textContent = `${session.shortLabel} • Sınav Günü`;
       el.statWeeks.textContent = "0";
       el.statTotalHours.textContent = "0";
       el.statProgressPct.textContent = "%100";
@@ -217,15 +317,27 @@
       const minutes = Math.floor((totalSeconds % 3600) / 60);
       const seconds = totalSeconds % 60;
 
-      el.cdDays.textContent = pad(days, days >= 100 ? 3 : 2);
-      el.cdHours.textContent = pad(hours);
-      el.cdMinutes.textContent = pad(minutes);
-      el.cdSeconds.textContent = pad(seconds);
+      const dStr = pad(days, days >= 100 ? 3 : 2);
+      const hStr = pad(hours);
+      const mStr = pad(minutes);
+      const sStr = pad(seconds);
+
+      el.bgCdDays.textContent = dStr;
+      el.bgCdHours.textContent = hStr;
+      el.bgCdMinutes.textContent = mStr;
+      el.bgCdSeconds.textContent = sStr;
+
+      el.cdDays.textContent = dStr;
+      el.cdHours.textContent = hStr;
+      el.cdMinutes.textContent = mStr;
+      el.cdSeconds.textContent = sStr;
+
+      el.pillSayac.textContent = `${days}g ${hStr}s ${mStr}d`;
+      el.heroCountdownText.textContent = `${days} Gün • ${session.endLabel}`;
 
       const weeksLeft = (diffMs / (DAY_MS * 7)).toFixed(1).replace(".", ",");
-      const totalHoursLeft = Math.floor(diffMs / 3_600_000).toLocaleString("tr-TR");
       el.statWeeks.textContent = weeksLeft;
-      el.statTotalHours.textContent = totalHoursLeft;
+      el.statTotalHours.textContent = Math.floor(diffMs / 3_600_000).toLocaleString("tr-TR");
 
       const totalSpan = Math.max(1, targetMs - PREP_START_MS);
       const elapsed = Math.min(totalSpan, Math.max(0, nowMs - PREP_START_MS));
@@ -236,7 +348,6 @@
       el.progressCaption.textContent = `%${pct} tamamlandı`;
     }
 
-    // Gece yarısı geçişinde günlük dua, motivasyon ve Erasmus kentini otomatik yenile
     const currentDayKey = getLocalDayKey(now);
     if (state.lastRenderedDayKey && state.lastRenderedDayKey !== currentDayKey) {
       state.duaOffset = 0;
@@ -249,496 +360,252 @@
     state.lastRenderedDayKey = currentDayKey;
   }
 
-  /* 2. Günlük Motivasyon */
-  function renderMotivation() {
-    const idx = positiveMod(getLocalDayIndex(state.motivationOffset), MOTIVASYONLAR.length);
-    const entry = MOTIVASYONLAR[idx];
-    el.motDatePill.textContent = formatRelativeDateLabel(state.motivationOffset);
-    el.motTitle.textContent = entry.title;
-    el.motText.textContent = entry.text;
-    el.motFocus.textContent = entry.focus;
+  /* 2. Öğrenci Üyeliği & Kayıtlı Deneme Netleri (localStorage) */
+  function loadUsers() {
+    try {
+      const raw = localStorage.getItem(USERS_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
   }
 
-  /* 3. Günlük Dua */
-  function renderDua() {
-    const idx = positiveMod(getLocalDayIndex(state.duaOffset), DUALAR.length);
-    const entry = DUALAR[idx];
-    el.duaDatePill.textContent = formatRelativeDateLabel(state.duaOffset);
-    el.duaTitle.textContent = entry.title;
-    el.duaText.textContent = entry.text;
-    el.duaTheme.textContent = entry.theme;
-    el.duaSource.textContent = entry.source;
+  function saveUsers(users) {
+    try {
+      localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
+    } catch {
+      // Depolama doluysa yoksay
+    }
   }
 
-  /* 4. Avrupa'da Erasmus+ Sekmeleri (Kentler / Şartlar / Hibeler / Süreç) */
-  function renderErasmus() {
-    if (state.erasmusTab === "kentler") {
-      const idx = positiveMod(getLocalDayIndex(state.cityOffset), EUROPEAN_CITIES.length);
-      const city = EUROPEAN_CITIES[idx];
-      const highlightTags = city.highlights
-        .map((tag) => `<span class="city-highlight-tag">${tag}</span>`)
-        .join("");
+  function getActiveUsername() {
+    try {
+      return localStorage.getItem(SESSION_STORAGE_KEY) || "";
+    } catch {
+      return "";
+    }
+  }
 
-      el.erasmusContent.innerHTML = `
-        <div class="city-feature-card">
-          <div class="city-top-row">
-            <div class="city-heading-group">
-              <span class="city-rank-pill">Avrupa #${city.rank} / ${EUROPEAN_CITIES.length}</span>
-              <h3 class="city-name">${city.name}</h3>
-              <span class="city-country">${city.country}</span>
-            </div>
-            <div class="day-controls" role="group" aria-label="Avrupa kenti değiştir">
-              <button type="button" class="day-btn" id="city-prev" title="Önceki kent" aria-label="Önceki kent">‹</button>
-              <button type="button" class="day-btn day-btn-today" id="city-today" title="Günün kentine dön">Bugün</button>
-              <button type="button" class="day-btn" id="city-next" title="Sonraki kent" aria-label="Sonraki kent">›</button>
-            </div>
-          </div>
+  function setActiveUsername(username) {
+    try {
+      if (username) localStorage.setItem(SESSION_STORAGE_KEY, username);
+      else localStorage.removeItem(SESSION_STORAGE_KEY);
+    } catch {
+      // Yoksay
+    }
+  }
 
-          <div class="city-meta-pills">
-            <span class="city-meta-badge">Nüfus: ${city.population}</span>
-            <span class="city-meta-badge city-meta-badge-amber">Erasmus: ${city.grant}</span>
-          </div>
+  function getActiveUser() {
+    const uname = getActiveUsername();
+    if (!uname) return null;
+    const users = loadUsers();
+    return users[uname] || null;
+  }
 
-          <p class="city-description">${city.description}</p>
+  function showAuthNotice(msg) {
+    if (!msg) {
+      el.authNotice.hidden = true;
+      el.authNotice.textContent = "";
+    } else {
+      el.authNotice.hidden = false;
+      el.authNotice.textContent = msg;
+    }
+  }
 
-          <div class="city-highlights">${highlightTags}</div>
-        </div>
-      `;
+  function setAuthTab(tab) {
+    state.authTab = tab;
+    el.authTabs.forEach((btn) => {
+      const active = btn.dataset.authTab === tab;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", String(active));
+    });
+    el.registerForm.hidden = tab !== "register";
+    el.loginForm.hidden = tab !== "login";
+  }
 
-      const prevBtn = document.getElementById("city-prev");
-      const todayBtn = document.getElementById("city-today");
-      const nextBtn = document.getElementById("city-next");
-      if (prevBtn) {
-        prevBtn.addEventListener("click", () => {
-          state.cityOffset -= 1;
-          renderErasmus();
-        });
-      }
-      if (todayBtn) {
-        todayBtn.addEventListener("click", () => {
-          state.cityOffset = 0;
-          renderErasmus();
-        });
-      }
-      if (nextBtn) {
-        nextBtn.addEventListener("click", () => {
-          state.cityOffset += 1;
-          renderErasmus();
-        });
-      }
+  function renderAuthUI() {
+    const user = getActiveUser();
+
+    if (!user) {
+      el.authLoggedOut.hidden = false;
+      el.authLoggedIn.hidden = true;
+      el.heroAuthLabel.textContent = "Öğrenci Girişi / Üye Ol";
+      el.pillUyelik.textContent = "Giriş Yap";
+      el.pillUyelik.className = "module-pill";
+      el.previewUyelik.textContent = "Üye ol, deneme netlerini ve puanlarını kaydet";
       return;
     }
 
-    const tabData = ERASMUS_TABS[state.erasmusTab];
-    const badgeClass = tabData.amberBadge ? "erasmus-badge erasmus-badge-amber" : "erasmus-badge";
+    const exams = Array.isArray(user.exams) ? user.exams : [];
+    el.authLoggedOut.hidden = true;
+    el.authLoggedIn.hidden = false;
+    el.heroAuthLabel.textContent = `${user.name} • Profilim`;
+    el.pillUyelik.textContent = `${exams.length} Kayıtlı Deneme`;
+    el.pillUyelik.className = "module-pill pill-amber";
+    el.previewUyelik.textContent = `${user.name} (${user.field}) • ${exams.length} kayıtlı deneme`;
 
-    const listItems = tabData.items
-      .map(
-        (item) => `
-        <li class="erasmus-item">
-          <span class="${badgeClass}">${item.badge}</span>
-          <span>${item.text}</span>
-        </li>`
-      )
-      .join("");
+    el.profileAvatar.textContent = (user.name || "C").trim().charAt(0).toUpperCase();
+    el.profileName.textContent = user.name;
+    el.profileMeta.textContent = `@${user.username} • Hedef Alan: ${user.field}`;
 
-    el.erasmusContent.innerHTML = `
-      <p class="erasmus-intro">${tabData.intro}</p>
-      <ul class="erasmus-list">${listItems}</ul>
-    `;
-  }
+    el.pStatCount.textContent = String(exams.length);
+    const bestTyt = exams.length ? Math.max(...exams.map((e) => Number(e.tytNet) || 0)) : 0;
+    const bestAyt = exams.length ? Math.max(...exams.map((e) => Number(e.aytNet) || 0)) : 0;
+    el.pStatTyt.textContent = formatTrNumber(bestTyt, 2);
+    el.pStatAyt.textContent = formatTrNumber(bestAyt, 2);
 
-  /* 5. Üniversite → Bölüm → 2026 ÖSYM Taban Sıralaması Seçicisi */
-  function getScoreTypeClass(scoreType) {
-    if (scoreType === "SAY") return "score-type-pill score-say";
-    if (scoreType === "EA") return "score-type-pill score-ea";
-    if (scoreType === "SÖZ") return "score-type-pill score-soz";
-    return "score-type-pill score-dil";
-  }
-
-  function renderRankingResult() {
-    const uni = UNIVERSITY_CATALOG.find((item) => item.id === el.uniSelect.value) || UNIVERSITY_CATALOG[0];
-    const deptIdx = Number(el.deptSelect.value) || 0;
-    const dept = uni.departments[deptIdx] || uni.departments[0];
-
-    el.resScoreType.textContent = dept.scoreType;
-    el.resScoreType.className = getScoreTypeClass(dept.scoreType);
-    el.resUniName.textContent = uni.name;
-    el.resDeptName.textContent = dept.name;
-    el.resRankValue.textContent = dept.rankText;
-    el.resCity.textContent = uni.city;
-    el.resUniType.textContent = uni.type;
-  }
-
-  function populateDepartments(uniId) {
-    const uni = UNIVERSITY_CATALOG.find((item) => item.id === uniId) || UNIVERSITY_CATALOG[0];
-    el.deptCountBadge.textContent = `${uni.departments.length} Bölüm`;
-    el.deptSelect.innerHTML = uni.departments
-      .map((dept, index) => `<option value="${index}">${dept.name} (${dept.scoreType})</option>`)
-      .join("");
-    el.deptSelect.value = "0";
-    renderRankingResult();
-  }
-
-  function initUniversitySelector() {
-    el.uniCountBadge.textContent = `${UNIVERSITY_CATALOG.length} Üniversite`;
-
-    const devletList = UNIVERSITY_CATALOG.filter((u) => u.type === "Devlet");
-    const vakifList = UNIVERSITY_CATALOG.filter((u) => u.type !== "Devlet");
-
-    const buildOptions = (items) =>
-      items.map((u) => `<option value="${u.id}">${u.name} (${u.city})</option>`).join("");
-
-    el.uniSelect.innerHTML = `
-      <optgroup label="Devlet Üniversiteleri (${devletList.length})">${buildOptions(devletList)}</optgroup>
-      <optgroup label="Vakıf Üniversiteleri — Burslu (${vakifList.length})">${buildOptions(vakifList)}</optgroup>
-    `;
-    el.uniSelect.value = UNIVERSITY_CATALOG[0].id;
-    populateDepartments(UNIVERSITY_CATALOG[0].id);
-  }
-
-  /* Olay Dinleyicileri */
-  function bindEvents() {
-    el.sessionTabs.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const key = btn.dataset.session;
-        if (!YKS_SESSIONS[key]) return;
-        state.sessionKey = key;
-        el.sessionTabs.forEach((t) => {
-          const active = t.dataset.session === key;
-          t.classList.toggle("active", active);
-          t.setAttribute("aria-selected", String(active));
-        });
-        updateCountdown();
-      });
-    });
-
-    el.motPrev.addEventListener("click", () => {
-      state.motivationOffset -= 1;
-      renderMotivation();
-    });
-    el.motToday.addEventListener("click", () => {
-      state.motivationOffset = 0;
-      renderMotivation();
-    });
-    el.motNext.addEventListener("click", () => {
-      state.motivationOffset += 1;
-      renderMotivation();
-    });
-
-    el.duaPrev.addEventListener("click", () => {
-      state.duaOffset -= 1;
-      renderDua();
-    });
-    el.duaToday.addEventListener("click", () => {
-      state.duaOffset = 0;
-      renderDua();
-    });
-    el.duaNext.addEventListener("click", () => {
-      state.duaOffset += 1;
-      renderDua();
-    });
-
-    el.erasmusTabs.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const tabKey = btn.dataset.erasmus;
-        if (tabKey !== "kentler" && !ERASMUS_TABS[tabKey]) return;
-        state.erasmusTab = tabKey;
-        el.erasmusTabs.forEach((t) => {
-          const active = t.dataset.erasmus === tabKey;
-          t.classList.toggle("active", active);
-          t.setAttribute("aria-selected", String(active));
-        });
-        renderErasmus();
-      });
-    });
-
-    el.uniSelect.addEventListener("change", () => {
-      populateDepartments(el.uniSelect.value);
-    });
-
-    el.deptSelect.addEventListener("change", () => {
-      renderRankingResult();
-    });
-
-    if (el.calcForm) {
-      el.calcForm.addEventListener("input", calculateYksScores);
-      el.calcForm.addEventListener("change", calculateYksScores);
-      el.calcForm.addEventListener("submit", (event) => {
-        event.preventDefault();
-        calculateYksScores();
-        el.calcScoreCards.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      });
-    }
-
-    if (el.calcSampleBtn) {
-      el.calcSampleBtn.addEventListener("click", fillCalculatorSample);
-    }
-
-    if (el.calcResetBtn) {
-      el.calcResetBtn.addEventListener("click", resetCalculator);
-    }
-
-    if (el.calcCopyBtn) {
-      el.calcCopyBtn.addEventListener("click", copyCalculatorResults);
-    }
-
-    if (el.ytPlayBtn) {
-      el.ytPlayBtn.addEventListener("click", toggleYouTubePlayback);
-    }
-    if (el.floatingMusicBtn) {
-      el.floatingMusicBtn.addEventListener("click", toggleYouTubePlayback);
-    }
-    if (el.ytMuteBtn) {
-      el.ytMuteBtn.addEventListener("click", toggleYouTubeMute);
-    }
-    if (el.ytUrlForm) {
-      el.ytUrlForm.addEventListener("submit", handleCustomYouTubeSubmit);
-    }
-    if (el.ytDefaultBtn) {
-      el.ytDefaultBtn.addEventListener("click", () => {
-        el.ytUrlInput.value = "";
-        showYtUrlMessage("");
-        loadYouTubeVideo(DEFAULT_YOUTUBE_VIDEO.id);
-      });
-    }
-  }
-
-  /* 7. Sürekli Çalan YouTube Çalışma Müziği (IFrame API) */
-  let ytPlayer = null;
-  let ytReady = false;
-  let ytPlaying = false;
-  let ytUserPaused = false;
-  let ytMuted = false;
-  let ytCurrentId = DEFAULT_YOUTUBE_VIDEO.id;
-  let ytInteractionBound = false;
-
-  function extractYouTubeId(raw) {
-    if (!raw) return null;
-    const trimmed = raw.trim();
-    if (/^[A-Za-z0-9_-]{11}$/.test(trimmed)) return trimmed;
-    try {
-      const parsed = new URL(trimmed);
-      if (parsed.hostname.includes("youtu.be")) {
-        const id = parsed.pathname.replace("/", "").slice(0, 11);
-        return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
-      }
-      if (parsed.searchParams.get("v")) {
-        const id = parsed.searchParams.get("v").slice(0, 11);
-        return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
-      }
-      const match = parsed.pathname.match(/\/(embed|shorts|live)\/([A-Za-z0-9_-]{11})/);
-      if (match) return match[2];
-    } catch {
-      return null;
-    }
-    return null;
-  }
-
-  function showYtUrlMessage(text) {
-    if (!el.ytUrlMsg) return;
-    if (!text) {
-      el.ytUrlMsg.hidden = true;
-      el.ytUrlMsg.textContent = "";
+    if (exams.length) {
+      const latest = exams[0];
+      const fieldKey = (user.field || "SAY").toLowerCase()
+        .replace("ö", "o")
+        .replace("i̇", "i")
+        .replace("ı", "i");
+      const scoreVal = latest.scores ? (latest.scores[fieldKey === "soz" ? "soz" : fieldKey === "dil" ? "dil" : fieldKey === "ea" ? "ea" : "say"] || latest.scores.tyt) : null;
+      el.pStatLastScore.textContent = scoreVal ? formatTrNumber(scoreVal, 1) : "—";
     } else {
-      el.ytUrlMsg.hidden = false;
-      el.ytUrlMsg.textContent = text;
+      el.pStatLastScore.textContent = "—";
     }
-  }
 
-  function updateMusicUI() {
-    if (el.ytStatusBadge) el.ytStatusBadge.classList.toggle("is-playing", ytPlaying);
-    if (el.floatingMusicBtn) el.floatingMusicBtn.classList.toggle("is-playing", ytPlaying);
-    if (el.ytStatusText) {
-      el.ytStatusText.textContent = ytPlaying ? "Çalıyor • Sürekli Döngü" : "Başlatmaya Hazır";
-    }
-    if (el.ytPlayBtn) {
-      el.ytPlayBtn.textContent = ytPlaying ? "⏸ Durdur" : "▶ Müziği Başlat";
-    }
-    if (el.floatingMusicLabel) {
-      el.floatingMusicLabel.textContent = ytPlaying ? "⏸ Durdur" : "▶ Müzik";
-    }
-    if (el.ytMuteBtn) {
-      el.ytMuteBtn.textContent = ytMuted ? "🔇 Sessiz" : "🔊 Ses Açık";
-    }
-  }
-
-  function syncYouTubeLinks(videoId) {
-    const watchUrl = `https://www.youtube.com/watch?v=${videoId}`;
-    if (el.ytOpenLink) el.ytOpenLink.href = watchUrl;
-    if (el.ytErrorOpenLink) el.ytErrorOpenLink.href = watchUrl;
-  }
-
-  function updateYouTubeTitle() {
-    if (!ytPlayer || typeof ytPlayer.getVideoData !== "function") return;
-    try {
-      const info = ytPlayer.getVideoData();
-      if (info && info.title && el.ytTrackTitle) {
-        el.ytTrackTitle.textContent = info.title;
-      }
-    } catch {
-      // Yoksay
-    }
-  }
-
-  function bindFirstInteractionAutoplay() {
-    if (ytInteractionBound) return;
-    ytInteractionBound = true;
-    const onFirstInteract = (event) => {
-      if (event.target.closest("#yt-play-btn, #floating-music-btn, #yt-mute-btn, #yt-url-form")) {
-        return;
-      }
-      if (!ytUserPaused && !ytPlaying && ytReady && ytPlayer) {
-        try {
-          ytPlayer.playVideo();
-        } catch {
-          // Tarayıcı engeli
-        }
-      }
-    };
-    document.addEventListener("pointerdown", onFirstInteract, { once: true });
-    document.addEventListener("keydown", onFirstInteract, { once: true });
-  }
-
-  function toggleYouTubePlayback() {
-    if (!ytReady || !ytPlayer) {
-      const fallback = document.getElementById("yt-fallback-iframe");
-      if (fallback) {
-        fallback.src = `https://www.youtube.com/embed/${ytCurrentId}?autoplay=1&loop=1&playlist=${ytCurrentId}&rel=0&modestbranding=1&playsinline=1&enablejsapi=1`;
-        ytPlaying = true;
-        updateMusicUI();
-      }
+    if (!exams.length) {
+      el.savedExamsList.innerHTML = `<div class="saved-empty">Henüz kayıtlı deneme yok. Puan Hesaplama kutusundan netlerini girip <strong>Netleri Hesabıma Kaydet</strong> düğmesine bas.</div>`;
       return;
     }
-    try {
-      if (ytPlaying) {
-        ytUserPaused = true;
-        ytPlayer.pauseVideo();
-      } else {
-        ytUserPaused = false;
-        ytPlayer.unMute();
-        ytMuted = false;
-        ytPlayer.playVideo();
-      }
-    } catch {
-      // Yoksay
-    }
-    updateMusicUI();
+
+    el.savedExamsList.innerHTML = exams
+      .map((ex) => {
+        const s = ex.scores || {};
+        const scoreChips = [
+          s.tyt ? `<span class="saved-chip">TYT Puan: ${formatTrNumber(s.tyt, 2)}</span>` : "",
+          s.say ? `<span class="saved-chip saved-chip-amber">SAY: ${formatTrNumber(s.say, 2)}</span>` : "",
+          s.ea ? `<span class="saved-chip">EA: ${formatTrNumber(s.ea, 2)}</span>` : "",
+          s.soz ? `<span class="saved-chip">SÖZ: ${formatTrNumber(s.soz, 2)}</span>` : "",
+          s.dil ? `<span class="saved-chip">DİL: ${formatTrNumber(s.dil, 2)}</span>` : ""
+        ].filter(Boolean).join("");
+
+        return `
+        <div class="saved-exam-card">
+          <div class="saved-exam-top">
+            <div>
+              <strong class="saved-exam-title">${escapeHtml(ex.name)}</strong>
+              <div class="saved-exam-date">${escapeHtml(ex.dateLabel)}</div>
+            </div>
+          </div>
+          <div class="saved-exam-metrics">
+            <span class="saved-chip saved-chip-amber">TYT: ${formatTrNumber(ex.tytNet || 0, 2)}</span>
+            <span class="saved-chip">AYT: ${formatTrNumber(ex.aytNet || 0, 2)}</span>
+            ${ex.ydtNet > 0 ? `<span class="saved-chip">YDT: ${formatTrNumber(ex.ydtNet, 2)}</span>` : ""}
+            ${scoreChips}
+          </div>
+          <div class="saved-exam-actions">
+            <button type="button" class="mini-action-btn" data-load-exam="${escapeHtml(ex.id)}">Hesaplayıcıya Yükle</button>
+            <button type="button" class="saved-delete-btn" data-delete-exam="${escapeHtml(ex.id)}">Sil</button>
+          </div>
+        </div>`;
+      })
+      .join("");
   }
 
-  function toggleYouTubeMute() {
-    if (!ytReady || !ytPlayer) return;
-    try {
-      if (ytMuted) {
-        ytPlayer.unMute();
-        ytMuted = false;
-      } else {
-        ytPlayer.mute();
-        ytMuted = true;
-      }
-    } catch {
-      // Yoksay
-    }
-    updateMusicUI();
-  }
-
-  function loadYouTubeVideo(videoId) {
-    ytCurrentId = videoId;
-    ytUserPaused = false;
-    if (el.ytEmbedError) el.ytEmbedError.hidden = true;
-    syncYouTubeLinks(videoId);
-    if (el.ytTrackTitle) el.ytTrackTitle.textContent = DEFAULT_YOUTUBE_VIDEO.fallbackTitle;
-
-    if (ytReady && ytPlayer && typeof ytPlayer.loadVideoById === "function") {
-      ytPlayer.loadVideoById(videoId);
-      window.setTimeout(updateYouTubeTitle, 1200);
-    } else {
-      const fallback = document.getElementById("yt-fallback-iframe");
-      if (fallback) {
-        fallback.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&loop=1&playlist=${videoId}&rel=0&modestbranding=1&playsinline=1&enablejsapi=1`;
-      }
-    }
-  }
-
-  function handleCustomYouTubeSubmit(event) {
+  function handleRegister(event) {
     event.preventDefault();
-    const id = extractYouTubeId(el.ytUrlInput.value);
-    if (!id) {
-      showYtUrlMessage("Lütfen geçerli bir YouTube video bağlantısı girin.");
+    const name = el.regName.value.trim();
+    const username = el.regUsername.value.trim().toLowerCase().replace(/\s+/g, "");
+    const field = el.regField.value;
+    const password = el.regPassword.value;
+
+    if (!name || !username || password.length < 4) {
+      showAuthNotice("Lütfen ad soyad, kullanıcı adı ve en az 4 karakterli bir şifre girin.");
       return;
     }
-    showYtUrlMessage("Yeni parça yüklendi ve sürekli döngüye alındı.");
-    loadYouTubeVideo(id);
+
+    const users = loadUsers();
+    if (users[username]) {
+      showAuthNotice(`"${username}" kullanıcı adı zaten kayıtlı. Giriş Yap sekmesini kullanabilirsiniz.`);
+      setAuthTab("login");
+      el.loginUsername.value = username;
+      return;
+    }
+
+    users[username] = {
+      name,
+      username,
+      field,
+      passwordHash: simpleHash(password),
+      createdAt: new Date().toISOString(),
+      exams: []
+    };
+    saveUsers(users);
+    setActiveUsername(username);
+    el.registerForm.reset();
+    showAuthNotice(`Hoş geldin ${name}! Hesabın oluşturuldu; artık netlerini kaydedebilirsin.`);
+    renderAuthUI();
   }
 
-  function initYouTubePlayer() {
-    syncYouTubeLinks(DEFAULT_YOUTUBE_VIDEO.id);
-    updateMusicUI();
-    bindFirstInteractionAutoplay();
+  function handleLogin(event) {
+    event.preventDefault();
+    const username = el.loginUsername.value.trim().toLowerCase().replace(/\s+/g, "");
+    const password = el.loginPassword.value;
+    const users = loadUsers();
+    const user = users[username];
 
-    window.onYouTubeIframeAPIReady = () => {
+    if (!user || user.passwordHash !== simpleHash(password)) {
+      showAuthNotice("Kullanıcı adı veya şifre hatalı.");
+      return;
+    }
+
+    setActiveUsername(username);
+    el.loginForm.reset();
+    showAuthNotice(`Tekrar hoş geldin, ${user.name}!`);
+    renderAuthUI();
+  }
+
+  function handleLogout() {
+    setActiveUsername("");
+    showAuthNotice("Çıkış yapıldı.");
+    renderAuthUI();
+  }
+
+  function exportUserBackup() {
+    const user = getActiveUser();
+    if (!user) return;
+    const blob = new Blob([JSON.stringify(user, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `cml-yks-${user.username}-yedek.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importUserBackup(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
       try {
-        ytPlayer = new window.YT.Player("yt-player-mount", {
-          videoId: DEFAULT_YOUTUBE_VIDEO.id,
-          playerVars: {
-            autoplay: 1,
-            loop: 1,
-            playlist: DEFAULT_YOUTUBE_VIDEO.id,
-            rel: 0,
-            modestbranding: 1,
-            playsinline: 1
-          },
-          events: {
-            onReady: (ev) => {
-              ytReady = true;
-              updateYouTubeTitle();
-              try {
-                ev.target.playVideo();
-              } catch {
-                // Tarayıcı otomatik oynatmayı engellerse ilk tıklamayla başlar
-              }
-            },
-            onStateChange: (ev) => {
-              const YTState = window.YT.PlayerState;
-              if (ev.data === YTState.PLAYING) {
-                ytPlaying = true;
-                updateYouTubeTitle();
-                if (el.ytEmbedError) el.ytEmbedError.hidden = true;
-              } else if (ev.data === YTState.PAUSED) {
-                ytPlaying = false;
-              } else if (ev.data === YTState.ENDED) {
-                // Sayfa açık olduğu sürece sürekli başa sar ve devam et
-                ev.target.seekTo(0);
-                ev.target.playVideo();
-                ytPlaying = true;
-              }
-              updateMusicUI();
-            },
-            onError: (ev) => {
-              if (ev.data === 101 || ev.data === 150) {
-                ytPlaying = false;
-                if (el.ytEmbedError) el.ytEmbedError.hidden = false;
-                updateMusicUI();
-              }
-            }
-          }
-        });
+        const parsed = JSON.parse(String(reader.result || "{}"));
+        if (!parsed.username || !Array.isArray(parsed.exams)) {
+          showAuthNotice("Geçersiz yedek dosyası.");
+          return;
+        }
+        const users = loadUsers();
+        const activeUser = getActiveUser();
+        if (activeUser) {
+          users[activeUser.username].exams = parsed.exams;
+          saveUsers(users);
+          showAuthNotice(`${parsed.exams.length} deneme yedeği hesabına aktarıldı.`);
+          renderAuthUI();
+        }
       } catch {
-        // Fallback iframe devrede kalır
+        showAuthNotice("Yedek dosyası okunamadı.");
       }
     };
-
-    const existing = document.querySelector('script[src="https://www.youtube.com/iframe_api"]');
-    if (!existing) {
-      const tag = document.createElement("script");
-      tag.src = "https://www.youtube.com/iframe_api";
-      tag.async = true;
-      document.head.appendChild(tag);
-    }
+    reader.readAsText(file);
+    event.target.value = "";
   }
 
-  /* 6. TYT & AYT & YDT YKS Puan Hesaplama (yks-puan.hesaplama.net 2026 Sistemi) */
+  /* 3. TYT & AYT & YDT Puan Hesaplama */
   let lastCalcSummaryText = "";
+  let lastCalcSnapshot = null;
 
   function allCalcTests() {
     return [
@@ -750,13 +617,6 @@
     ];
   }
 
-  function formatTrNumber(val, decimals = 2) {
-    return val.toLocaleString("tr-TR", {
-      minimumFractionDigits: decimals,
-      maximumFractionDigits: decimals
-    });
-  }
-
   function buildTestGroupRows(container, list) {
     if (!container) return;
     container.innerHTML = list
@@ -764,28 +624,8 @@
         (t) => `
         <div class="test-row" data-test-row="${t.key}">
           <span class="test-name">${t.label}<small>En fazla ${t.max} soru</small></span>
-          <input
-            type="number"
-            class="calc-number-input"
-            id="d-${t.key}"
-            data-calc-d="${t.key}"
-            min="0"
-            max="${t.max}"
-            step="0.25"
-            placeholder="0"
-            aria-label="${t.label} Doğru"
-          />
-          <input
-            type="number"
-            class="calc-number-input"
-            id="y-${t.key}"
-            data-calc-y="${t.key}"
-            min="0"
-            max="${t.max}"
-            step="1"
-            placeholder="0"
-            aria-label="${t.label} Yanlış"
-          />
+          <input type="number" class="calc-num-input" id="d-${t.key}" min="0" max="${t.max}" step="0.25" placeholder="0" aria-label="${t.label} Doğru" />
+          <input type="number" class="calc-num-input" id="y-${t.key}" min="0" max="${t.max}" step="1" placeholder="0" aria-label="${t.label} Yanlış" />
           <span class="net-pill" id="net-${t.key}">0,00</span>
         </div>`
       )
@@ -826,6 +666,7 @@
 
   function calculateYksScores() {
     const nets = {};
+    const fieldsRaw = {};
     const warnings = [];
 
     allCalcTests().forEach((t) => {
@@ -833,6 +674,10 @@
       const yEl = document.getElementById(`y-${t.key}`);
       const rowEl = document.querySelector(`[data-test-row="${t.key}"]`);
       const netEl = document.getElementById(`net-${t.key}`);
+
+      const dVal = dEl ? dEl.value : "";
+      const yVal = yEl ? yEl.value : "";
+      fieldsRaw[t.key] = [dVal, yVal];
 
       const d = parseInputNum(dEl);
       const y = parseInputNum(yEl);
@@ -860,7 +705,6 @@
     el.resTytNet.textContent = formatTrNumber(tytNetTotal, 2);
     el.resAytNet.textContent = formatTrNumber(aytNetTotal, 2);
 
-    // OBP / AOBP Hesabı
     const obpRawStr = el.calcObp.value.trim();
     const broken = el.calcBrokenObp.checked;
     const extra = el.calcExtraObp.checked;
@@ -898,7 +742,6 @@
       el.calcWarning.textContent = "";
     }
 
-    // 0,5 Net Uygunluk Kuralları (ÖSYM)
     const tytValid = nets.tr >= 0.5 || nets.mat >= 0.5;
     const eligibility = {
       tyt: tytValid,
@@ -916,33 +759,26 @@
       dil: "score-type-pill score-dil"
     };
 
+    const savedScores = {};
     const summaryLines = [
-      "12 A YKS Sayacı — 2026 YKS Puan Hesaplama Sonuçları",
-      `TYT Toplam Net: ${formatTrNumber(tytNetTotal, 2)} | AYT Toplam Net: ${formatTrNumber(aytNetTotal, 2)} | YDT Net: ${formatTrNumber(nets.ydt, 2)}`,
+      "CML YKS SAYACI — 2026 YKS Puan Hesaplama Sonuçları",
+      `TYT Net: ${formatTrNumber(tytNetTotal, 2)} | AYT Net: ${formatTrNumber(aytNetTotal, 2)} | YDT Net: ${formatTrNumber(nets.ydt, 2)}`,
       obp !== null ? `OBP: ${formatTrNumber(obp, 2)} | AOBP: +${formatTrNumber(aobp, 2)}${broken ? " (Kırık OBP)" : ""}` : "OBP: Girilmedi"
     ];
 
     el.calcScoreCards.innerHTML = ["tyt", "say", "ea", "soz", "dil"]
       .map((typeKey) => {
         const cfg = YKS_CALC_2026[typeKey];
-        const isActive = eligibility[typeKey];
-
-        if (!isActive) {
+        if (!eligibility[typeKey]) {
           return `
           <div class="score-result-card">
             <div class="score-card-top">
               <span class="${pillClasses[typeKey]}">${cfg.label}</span>
-              <span class="score-rank-badge">En az 0,5 net gerekli</span>
+              <span class="score-rank-badge">En az 0,5 net</span>
             </div>
             <div class="score-values-grid">
-              <div class="score-val-cell">
-                <span>Ham Puan</span>
-                <strong class="score-ham">—</strong>
-              </div>
-              <div class="score-val-cell">
-                <span>Yerleştirme (Y-${cfg.label})</span>
-                <strong class="score-yerl">—</strong>
-              </div>
+              <div class="score-val-cell"><span>Ham Puan</span><strong class="score-ham">—</strong></div>
+              <div class="score-val-cell"><span>Yerleştirme (Y-${cfg.label})</span><strong class="score-yerl">—</strong></div>
             </div>
           </div>`;
         }
@@ -957,38 +793,38 @@
         const extraScore = obp !== null && extra ? rawScore + aobpExtra : null;
         const rankBasis = placedScore !== null ? placedScore : rawScore;
         const estRank = estimateRank2026(typeKey, rankBasis);
-        const rankLabel = estRank ? `2026 Tahmini: ~${estRank.toLocaleString("tr-TR")}.` : "Hesaplandı";
+        savedScores[typeKey] = rankBasis;
 
         summaryLines.push(
-          `${cfg.label}: Ham ${formatTrNumber(rawScore, 3)}${placedScore !== null ? ` | Y-${cfg.label} ${formatTrNumber(placedScore, 3)}` : ""}${extraScore !== null ? ` | Ek Puanlı ${formatTrNumber(extraScore, 3)}` : ""}${estRank ? ` (~${estRank.toLocaleString("tr-TR")}.)` : ""}`
+          `${cfg.label}: Ham ${formatTrNumber(rawScore, 3)}${placedScore !== null ? ` | Y-${cfg.label} ${formatTrNumber(placedScore, 3)}` : ""}${extraScore !== null ? ` | Ek ${formatTrNumber(extraScore, 3)}` : ""}${estRank ? ` (~${estRank.toLocaleString("tr-TR")}.)` : ""}`
         );
 
         return `
         <div class="score-result-card is-active">
           <div class="score-card-top">
             <span class="${pillClasses[typeKey]}">${cfg.label}</span>
-            <span class="score-rank-badge">${rankLabel}</span>
+            <span class="score-rank-badge">${estRank ? `~${estRank.toLocaleString("tr-TR")}.` : "Hesaplandı"}</span>
           </div>
           <div class="score-values-grid">
-            <div class="score-val-cell">
-              <span>Ham Puan</span>
-              <strong class="score-ham">${formatTrNumber(rawScore, 3)}</strong>
-            </div>
-            <div class="score-val-cell">
-              <span>Yerleştirme (Y-${cfg.label})</span>
-              <strong class="score-yerl">${placedScore !== null ? formatTrNumber(placedScore, 3) : "—"}</strong>
-            </div>
+            <div class="score-val-cell"><span>Ham Puan</span><strong class="score-ham">${formatTrNumber(rawScore, 3)}</strong></div>
+            <div class="score-val-cell"><span>Yerleştirme (Y-${cfg.label})</span><strong class="score-yerl">${placedScore !== null ? formatTrNumber(placedScore, 3) : "—"}</strong></div>
           </div>
-          ${
-            extraScore !== null
-              ? `<div class="score-extra-row"><span>Ek Puanlı (Y-${cfg.label})</span><strong>${formatTrNumber(extraScore, 3)}</strong></div>`
-              : ""
-          }
+          ${extraScore !== null ? `<div class="score-extra-row"><span>Ek Puanlı (Y-${cfg.label})</span><strong>${formatTrNumber(extraScore, 3)}</strong></div>` : ""}
         </div>`;
       })
       .join("");
 
     lastCalcSummaryText = summaryLines.join("\n");
+    lastCalcSnapshot = {
+      obpInput: obpRawStr,
+      broken,
+      extra,
+      fields: fieldsRaw,
+      tytNet: tytNetTotal,
+      aytNet: aytNetTotal,
+      ydtNet: nets.ydt,
+      scores: savedScores
+    };
   }
 
   function fillCalculatorSample() {
@@ -1008,6 +844,7 @@
     el.calcObp.value = "";
     el.calcBrokenObp.checked = false;
     el.calcExtraObp.checked = false;
+    el.calcExamName.value = "";
     allCalcTests().forEach((t) => {
       const dEl = document.getElementById(`d-${t.key}`);
       const yEl = document.getElementById(`y-${t.key}`);
@@ -1017,23 +854,502 @@
     calculateYksScores();
   }
 
+  function showSaveFeedback(msg) {
+    el.calcSaveMsg.hidden = false;
+    el.calcSaveMsg.textContent = msg;
+    window.setTimeout(() => {
+      el.calcSaveMsg.hidden = true;
+    }, 3200);
+  }
+
+  function handleSaveCurrentExam() {
+    const user = getActiveUser();
+    if (!user) {
+      showAuthNotice("Netlerini kaydetmek için önce hızlıca üye ol veya giriş yap.");
+      setModuleOpen("uyelik-kart", true, true);
+      return;
+    }
+
+    if (!lastCalcSnapshot || (lastCalcSnapshot.tytNet === 0 && lastCalcSnapshot.aytNet === 0 && lastCalcSnapshot.ydtNet === 0)) {
+      showSaveFeedback("Önce en az bir testten doğru/yanlış sayısı girin.");
+      return;
+    }
+
+    const users = loadUsers();
+    const record = users[user.username];
+    if (!record) return;
+    if (!Array.isArray(record.exams)) record.exams = [];
+
+    const customName = el.calcExamName.value.trim();
+    const defaultName = `Deneme ${record.exams.length + 1}`;
+    const entry = {
+      id: `ex_${Date.now()}`,
+      name: customName || defaultName,
+      dateLabel: new Date().toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }),
+      ...lastCalcSnapshot
+    };
+
+    record.exams.unshift(entry);
+    saveUsers(users);
+    el.calcExamName.value = "";
+    renderAuthUI();
+    showSaveFeedback(`"${entry.name}" hesabına kaydedildi ✓`);
+  }
+
+  function loadExamIntoCalculator(examId) {
+    const user = getActiveUser();
+    if (!user || !Array.isArray(user.exams)) return;
+    const exam = user.exams.find((e) => e.id === examId);
+    if (!exam) return;
+
+    el.calcObp.value = exam.obpInput || "";
+    el.calcBrokenObp.checked = Boolean(exam.broken);
+    el.calcExtraObp.checked = Boolean(exam.extra);
+    el.calcExamName.value = exam.name || "";
+    if (exam.fields) {
+      Object.entries(exam.fields).forEach(([key, pair]) => {
+        const dEl = document.getElementById(`d-${key}`);
+        const yEl = document.getElementById(`y-${key}`);
+        if (dEl) dEl.value = pair[0] === undefined ? "" : String(pair[0]);
+        if (yEl) yEl.value = pair[1] === undefined ? "" : String(pair[1]);
+      });
+    }
+    calculateYksScores();
+    setModuleOpen("puan-hesaplama-kart", true, true);
+    showSaveFeedback(`"${exam.name}" hesaplayıcıya yüklendi.`);
+  }
+
+  function deleteSavedExam(examId) {
+    const user = getActiveUser();
+    if (!user) return;
+    const users = loadUsers();
+    const record = users[user.username];
+    if (!record || !Array.isArray(record.exams)) return;
+    record.exams = record.exams.filter((e) => e.id !== examId);
+    saveUsers(users);
+    renderAuthUI();
+  }
+
   function copyCalculatorResults() {
     if (!lastCalcSummaryText) return;
     const done = () => {
       const orig = el.calcCopyBtn.textContent;
       el.calcCopyBtn.textContent = "Kopyalandı ✓";
-      window.setTimeout(() => {
-        el.calcCopyBtn.textContent = orig;
-      }, 1800);
+      window.setTimeout(() => { el.calcCopyBtn.textContent = orig; }, 1800);
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(lastCalcSummaryText).then(done).catch(() => {});
     }
   }
 
-  /* Başlat */
+  /* 4. Üniversite → Bölüm → 2026 ÖSYM Taban Sıralaması Seçicisi */
+  function getScoreTypeClass(scoreType) {
+    if (scoreType === "SAY") return "score-type-pill score-say";
+    if (scoreType === "EA") return "score-type-pill score-ea";
+    if (scoreType === "SÖZ") return "score-type-pill score-soz";
+    return "score-type-pill score-dil";
+  }
+
+  function renderRankingResult() {
+    const uni = UNIVERSITY_CATALOG.find((item) => item.id === el.uniSelect.value) || UNIVERSITY_CATALOG[0];
+    const deptIdx = Number(el.deptSelect.value) || 0;
+    const dept = uni.departments[deptIdx] || uni.departments[0];
+
+    el.resScoreType.textContent = dept.scoreType;
+    el.resScoreType.className = getScoreTypeClass(dept.scoreType);
+    el.resUniName.textContent = uni.name;
+    el.resDeptName.textContent = dept.name;
+    el.resRankValue.textContent = dept.rankText;
+    el.resCity.textContent = uni.city;
+    el.resUniType.textContent = uni.type;
+  }
+
+  function populateDepartments(uniId) {
+    const uni = UNIVERSITY_CATALOG.find((item) => item.id === uniId) || UNIVERSITY_CATALOG[0];
+    el.deptCountBadge.textContent = `${uni.departments.length} Bölüm`;
+    el.deptSelect.innerHTML = uni.departments
+      .map((dept, index) => `<option value="${index}">${dept.name} (${dept.scoreType})</option>`)
+      .join("");
+    el.deptSelect.value = "0";
+    renderRankingResult();
+  }
+
+  function initUniversitySelector() {
+    el.uniCountBadge.textContent = `${UNIVERSITY_CATALOG.length} Üniversite`;
+    const devletList = UNIVERSITY_CATALOG.filter((u) => u.type === "Devlet");
+    const vakifList = UNIVERSITY_CATALOG.filter((u) => u.type !== "Devlet");
+    const buildOptions = (items) => items.map((u) => `<option value="${u.id}">${u.name} (${u.city})</option>`).join("");
+    el.uniSelect.innerHTML = `
+      <optgroup label="Devlet Üniversiteleri (${devletList.length})">${buildOptions(devletList)}</optgroup>
+      <optgroup label="Vakıf Üniversiteleri — Burslu (${vakifList.length})">${buildOptions(vakifList)}</optgroup>
+    `;
+    el.uniSelect.value = UNIVERSITY_CATALOG[0].id;
+    populateDepartments(UNIVERSITY_CATALOG[0].id);
+  }
+
+  /* 5. Motivasyon & 6. Dua */
+  function renderMotivation() {
+    const idx = positiveMod(getLocalDayIndex(state.motivationOffset), MOTIVASYONLAR.length);
+    const entry = MOTIVASYONLAR[idx];
+    el.motDatePill.textContent = formatRelativeDateLabel(state.motivationOffset);
+    el.motTitle.textContent = entry.title;
+    el.motText.textContent = entry.text;
+    el.motFocus.textContent = entry.focus;
+    el.previewMotivasyon.textContent = entry.title;
+  }
+
+  function renderDua() {
+    const idx = positiveMod(getLocalDayIndex(state.duaOffset), DUALAR.length);
+    const entry = DUALAR[idx];
+    el.duaDatePill.textContent = formatRelativeDateLabel(state.duaOffset);
+    el.duaTitle.textContent = entry.title;
+    el.duaText.textContent = entry.text;
+    el.duaTheme.textContent = entry.theme;
+    el.duaSource.textContent = entry.source;
+    el.previewDua.textContent = entry.title;
+  }
+
+  /* 7. Avrupa'da Erasmus+ */
+  function renderErasmus() {
+    const dailyCity = EUROPEAN_CITIES[positiveMod(getLocalDayIndex(state.cityOffset), EUROPEAN_CITIES.length)];
+    el.previewErasmus.textContent = `Günün Kenti: ${dailyCity.name} (${dailyCity.country}) • Şartlar & Hibeler`;
+
+    if (state.erasmusTab === "kentler") {
+      const highlightTags = dailyCity.highlights.map((tag) => `<span class="city-highlight-tag">${tag}</span>`).join("");
+      el.erasmusContent.innerHTML = `
+        <div class="city-feature-card">
+          <div class="city-top-row">
+            <div>
+              <span class="city-rank-pill">Avrupa #${dailyCity.rank} / ${EUROPEAN_CITIES.length}</span>
+              <h3 class="city-name">${dailyCity.name}</h3>
+              <span class="city-country">${dailyCity.country}</span>
+            </div>
+            <div class="day-controls" role="group" aria-label="Avrupa kenti değiştir">
+              <button type="button" class="day-btn" id="city-prev" aria-label="Önceki kent">‹</button>
+              <button type="button" class="day-btn day-btn-today" id="city-today">Bugün</button>
+              <button type="button" class="day-btn" id="city-next" aria-label="Sonraki kent">›</button>
+            </div>
+          </div>
+          <div class="city-meta-pills">
+            <span class="city-meta-badge">Nüfus: ${dailyCity.population}</span>
+            <span class="city-meta-badge city-meta-badge-amber">Erasmus: ${dailyCity.grant}</span>
+          </div>
+          <p class="city-description">${dailyCity.description}</p>
+          <div class="city-highlights">${highlightTags}</div>
+        </div>`;
+
+      document.getElementById("city-prev")?.addEventListener("click", () => { state.cityOffset -= 1; renderErasmus(); });
+      document.getElementById("city-today")?.addEventListener("click", () => { state.cityOffset = 0; renderErasmus(); });
+      document.getElementById("city-next")?.addEventListener("click", () => { state.cityOffset += 1; renderErasmus(); });
+      return;
+    }
+
+    const tabData = ERASMUS_TABS[state.erasmusTab];
+    const badgeClass = tabData.amberBadge ? "erasmus-badge erasmus-badge-amber" : "erasmus-badge";
+    el.erasmusContent.innerHTML = `
+      <p class="erasmus-intro">${tabData.intro}</p>
+      <ul class="erasmus-list">
+        ${tabData.items.map((item) => `<li class="erasmus-item"><span class="${badgeClass}">${item.badge}</span><span>${item.text}</span></li>`).join("")}
+      </ul>`;
+  }
+
+  /* 8. Sürekli Çalan YouTube Müzik Oynatıcı */
+  let ytPlayer = null;
+  let ytReady = false;
+  let ytPlaying = false;
+  let ytUserPaused = false;
+  let ytMuted = false;
+  let ytCurrentId = DEFAULT_YOUTUBE_VIDEO.id;
+  let ytInteractionBound = false;
+
+  function extractYouTubeId(raw) {
+    if (!raw) return null;
+    const trimmed = raw.trim();
+    if (/^[A-Za-z0-9_-]{11}$/.test(trimmed)) return trimmed;
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.hostname.includes("youtu.be")) {
+        const id = parsed.pathname.replace("/", "").slice(0, 11);
+        return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+      }
+      if (parsed.searchParams.get("v")) {
+        const id = parsed.searchParams.get("v").slice(0, 11);
+        return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+      }
+      const match = parsed.pathname.match(/\/(embed|shorts|live)\/([A-Za-z0-9_-]{11})/);
+      if (match) return match[2];
+    } catch {
+      return null;
+    }
+    return null;
+  }
+
+  function showYtUrlMessage(text) {
+    if (!text) {
+      el.ytUrlMsg.hidden = true;
+      el.ytUrlMsg.textContent = "";
+    } else {
+      el.ytUrlMsg.hidden = false;
+      el.ytUrlMsg.textContent = text;
+    }
+  }
+
+  function updateMusicUI() {
+    el.ytStatusBadge.classList.toggle("is-playing", ytPlaying);
+    el.floatingMusicBtn.classList.toggle("is-playing", ytPlaying);
+    el.ytStatusText.textContent = ytPlaying ? "Çalıyor • Sürekli Döngü" : "Başlatmaya Hazır";
+    el.ytPlayBtn.textContent = ytPlaying ? "⏸ Durdur" : "▶ Müziği Başlat";
+    el.floatingMusicLabel.textContent = ytPlaying ? "⏸ Durdur" : "▶ Müzik";
+    el.ytMuteBtn.textContent = ytMuted ? "🔇 Sessiz" : "🔊 Ses Açık";
+    el.pillMuzik.textContent = ytPlaying ? "Çalıyor" : "Hazır";
+    el.pillMuzik.className = ytPlaying ? "module-pill pill-amber" : "module-pill";
+  }
+
+  function syncYouTubeLinks(videoId) {
+    const watchUrl = `https://www.youtube.com/watch?v=${videoId}`;
+    el.ytOpenLink.href = watchUrl;
+    el.ytErrorOpenLink.href = watchUrl;
+  }
+
+  function updateYouTubeTitle() {
+    if (!ytPlayer || typeof ytPlayer.getVideoData !== "function") return;
+    try {
+      const info = ytPlayer.getVideoData();
+      if (info && info.title) {
+        el.ytTrackTitle.textContent = info.title;
+        el.previewMuzik.textContent = info.title;
+      }
+    } catch {
+      // Yoksay
+    }
+  }
+
+  function bindFirstInteractionAutoplay() {
+    if (ytInteractionBound) return;
+    ytInteractionBound = true;
+    const onFirstInteract = (event) => {
+      if (event.target.closest("#yt-play-btn, #floating-music-btn, #yt-mute-btn, #yt-url-form")) return;
+      if (!ytUserPaused && !ytPlaying && ytReady && ytPlayer) {
+        try { ytPlayer.playVideo(); } catch { /* tarayıcı engeli */ }
+      }
+    };
+    document.addEventListener("pointerdown", onFirstInteract, { once: true });
+    document.addEventListener("keydown", onFirstInteract, { once: true });
+  }
+
+  function toggleYouTubePlayback() {
+    if (!ytReady || !ytPlayer) {
+      const fallback = document.getElementById("yt-fallback-iframe");
+      if (fallback) {
+        fallback.src = `https://www.youtube.com/embed/${ytCurrentId}?autoplay=1&loop=1&playlist=${ytCurrentId}&rel=0&modestbranding=1&playsinline=1&enablejsapi=1`;
+        ytPlaying = true;
+        updateMusicUI();
+      }
+      return;
+    }
+    try {
+      if (ytPlaying) {
+        ytUserPaused = true;
+        ytPlayer.pauseVideo();
+      } else {
+        ytUserPaused = false;
+        ytPlayer.unMute();
+        ytMuted = false;
+        ytPlayer.playVideo();
+      }
+    } catch {
+      // Yoksay
+    }
+    updateMusicUI();
+  }
+
+  function toggleYouTubeMute() {
+    if (!ytReady || !ytPlayer) return;
+    try {
+      if (ytMuted) { ytPlayer.unMute(); ytMuted = false; }
+      else { ytPlayer.mute(); ytMuted = true; }
+    } catch {
+      // Yoksay
+    }
+    updateMusicUI();
+  }
+
+  function loadYouTubeVideo(videoId) {
+    ytCurrentId = videoId;
+    ytUserPaused = false;
+    el.ytEmbedError.hidden = true;
+    syncYouTubeLinks(videoId);
+    el.ytTrackTitle.textContent = DEFAULT_YOUTUBE_VIDEO.fallbackTitle;
+    if (ytReady && ytPlayer && typeof ytPlayer.loadVideoById === "function") {
+      ytPlayer.loadVideoById(videoId);
+      window.setTimeout(updateYouTubeTitle, 1200);
+    } else {
+      const fallback = document.getElementById("yt-fallback-iframe");
+      if (fallback) fallback.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&loop=1&playlist=${videoId}&rel=0&modestbranding=1&playsinline=1&enablejsapi=1`;
+    }
+  }
+
+  function initYouTubePlayer() {
+    syncYouTubeLinks(DEFAULT_YOUTUBE_VIDEO.id);
+    updateMusicUI();
+    bindFirstInteractionAutoplay();
+
+    window.onYouTubeIframeAPIReady = () => {
+      try {
+        ytPlayer = new window.YT.Player("yt-player-mount", {
+          videoId: DEFAULT_YOUTUBE_VIDEO.id,
+          playerVars: {
+            autoplay: 1,
+            loop: 1,
+            playlist: DEFAULT_YOUTUBE_VIDEO.id,
+            rel: 0,
+            modestbranding: 1,
+            playsinline: 1
+          },
+          events: {
+            onReady: (ev) => {
+              ytReady = true;
+              updateYouTubeTitle();
+              try { ev.target.playVideo(); } catch { /* tarayıcı engeli */ }
+            },
+            onStateChange: (ev) => {
+              const YTState = window.YT.PlayerState;
+              if (ev.data === YTState.PLAYING) {
+                ytPlaying = true;
+                updateYouTubeTitle();
+                el.ytEmbedError.hidden = true;
+              } else if (ev.data === YTState.PAUSED) {
+                ytPlaying = false;
+              } else if (ev.data === YTState.ENDED) {
+                ev.target.seekTo(0);
+                ev.target.playVideo();
+                ytPlaying = true;
+              }
+              updateMusicUI();
+            },
+            onError: (ev) => {
+              if (ev.data === 101 || ev.data === 150) {
+                ytPlaying = false;
+                el.ytEmbedError.hidden = false;
+                updateMusicUI();
+              }
+            }
+          }
+        });
+      } catch {
+        // Fallback iframe devrede kalır
+      }
+    };
+
+    if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
+      const tag = document.createElement("script");
+      tag.src = "https://www.youtube.com/iframe_api";
+      tag.async = true;
+      document.head.appendChild(tag);
+    }
+  }
+
+  /* Olay Bağlantıları */
+  function bindEvents() {
+    el.sessionButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.session;
+        if (!YKS_SESSIONS[key]) return;
+        state.sessionKey = key;
+        el.sessionButtons.forEach((t) => {
+          const active = t.dataset.session === key;
+          t.classList.toggle("active", active);
+          t.setAttribute("aria-selected", String(active));
+        });
+        updateCountdown();
+      });
+    });
+
+    el.heroAuthBtn.addEventListener("click", () => {
+      setModuleOpen("uyelik-kart", true, true);
+    });
+
+    el.authTabs.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        showAuthNotice("");
+        setAuthTab(btn.dataset.authTab);
+      });
+    });
+    el.registerForm.addEventListener("submit", handleRegister);
+    el.loginForm.addEventListener("submit", handleLogin);
+    el.logoutBtn.addEventListener("click", handleLogout);
+    el.jumpToCalcBtn.addEventListener("click", () => setModuleOpen("puan-hesaplama-kart", true, true));
+    el.exportBackupBtn.addEventListener("click", exportUserBackup);
+    el.importBackupInput.addEventListener("change", importUserBackup);
+
+    el.savedExamsList.addEventListener("click", (event) => {
+      const loadBtn = event.target.closest("[data-load-exam]");
+      if (loadBtn) {
+        loadExamIntoCalculator(loadBtn.dataset.loadExam);
+        return;
+      }
+      const delBtn = event.target.closest("[data-delete-exam]");
+      if (delBtn) deleteSavedExam(delBtn.dataset.deleteExam);
+    });
+
+    el.calcForm.addEventListener("input", calculateYksScores);
+    el.calcForm.addEventListener("change", calculateYksScores);
+    el.calcForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      calculateYksScores();
+      el.calcScoreCards.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+    el.calcSampleBtn.addEventListener("click", fillCalculatorSample);
+    el.calcResetBtn.addEventListener("click", resetCalculator);
+    el.calcSaveBtn.addEventListener("click", handleSaveCurrentExam);
+    el.calcCopyBtn.addEventListener("click", copyCalculatorResults);
+
+    el.uniSelect.addEventListener("change", () => populateDepartments(el.uniSelect.value));
+    el.deptSelect.addEventListener("change", renderRankingResult);
+
+    el.motPrev.addEventListener("click", () => { state.motivationOffset -= 1; renderMotivation(); });
+    el.motToday.addEventListener("click", () => { state.motivationOffset = 0; renderMotivation(); });
+    el.motNext.addEventListener("click", () => { state.motivationOffset += 1; renderMotivation(); });
+
+    el.duaPrev.addEventListener("click", () => { state.duaOffset -= 1; renderDua(); });
+    el.duaToday.addEventListener("click", () => { state.duaOffset = 0; renderDua(); });
+    el.duaNext.addEventListener("click", () => { state.duaOffset += 1; renderDua(); });
+
+    el.erasmusTabs.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tabKey = btn.dataset.erasmus;
+        if (tabKey !== "kentler" && !ERASMUS_TABS[tabKey]) return;
+        state.erasmusTab = tabKey;
+        el.erasmusTabs.forEach((t) => {
+          const active = t.dataset.erasmus === tabKey;
+          t.classList.toggle("active", active);
+          t.setAttribute("aria-selected", String(active));
+        });
+        renderErasmus();
+      });
+    });
+
+    el.ytPlayBtn.addEventListener("click", toggleYouTubePlayback);
+    el.floatingMusicBtn.addEventListener("click", toggleYouTubePlayback);
+    el.ytMuteBtn.addEventListener("click", toggleYouTubeMute);
+    el.ytUrlForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const id = extractYouTubeId(el.ytUrlInput.value);
+      if (!id) { showYtUrlMessage("Lütfen geçerli bir YouTube video bağlantısı girin."); return; }
+      showYtUrlMessage("Yeni parça yüklendi ve sürekli döngüye alındı.");
+      loadYouTubeVideo(id);
+    });
+    el.ytDefaultBtn.addEventListener("click", () => {
+      el.ytUrlInput.value = "";
+      showYtUrlMessage("");
+      loadYouTubeVideo(DEFAULT_YOUTUBE_VIDEO.id);
+    });
+  }
+
   function init() {
     state.lastRenderedDayKey = getLocalDayKey();
+    initModuleAccordions();
+    renderAuthUI();
     renderMotivation();
     renderDua();
     renderErasmus();
