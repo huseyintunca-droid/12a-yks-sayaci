@@ -806,3 +806,173 @@ const ERASMUS_TABS = {
     ]
   }
 };
+
+/* ==========================================================================
+   YKS Puan Hesaplama (TYT • AYT • YDT) — 2026 Katsayıları ve Sıralama Eğrileri
+   Kaynak Referansı: https://yks-puan.hesaplama.net/ (2026 YKS Sistemi)
+   ========================================================================== */
+const YKS_CALC_TESTS = {
+  tyt: [
+    { key: "tr", label: "Türkçe", max: 40 },
+    { key: "sos", label: "Sosyal Bilimler", max: 20 },
+    { key: "mat", label: "Temel Matematik", max: 40 },
+    { key: "fen", label: "Fen Bilimleri", max: 20 }
+  ],
+  aytSay: [
+    { key: "aytMat", label: "Matematik", max: 40 },
+    { key: "fiz", label: "Fizik", max: 14 },
+    { key: "kim", label: "Kimya", max: 13 },
+    { key: "bio", label: "Biyoloji", max: 13 }
+  ],
+  aytEa: [
+    { key: "edb", label: "T. Dili ve Edebiyatı", max: 24 },
+    { key: "tar1", label: "Tarih-1", max: 10 },
+    { key: "cog1", label: "Coğrafya-1", max: 6 }
+  ],
+  aytSoz: [
+    { key: "tar2", label: "Tarih-2", max: 11 },
+    { key: "cog2", label: "Coğrafya-2", max: 11 },
+    { key: "fel", label: "Felsefe Grubu", max: 12 },
+    { key: "din", label: "Din Kültürü / Felsefe", max: 6 }
+  ],
+  ydt: [
+    { key: "ydt", label: "Yabancı Dil (İng. vb.)", max: 80 }
+  ]
+};
+
+const YKS_CALC_SAMPLE = {
+  obp: 85,
+  broken: false,
+  extra: false,
+  fields: {
+    tr: [30, 4],
+    sos: [15, 2],
+    mat: [25, 3],
+    fen: [12, 2],
+    aytMat: [25, 3],
+    fiz: [10, 2],
+    kim: [10, 1],
+    bio: [9, 2],
+    edb: [18, 2],
+    tar1: [7, 1],
+    cog1: [4, 1],
+    tar2: ["", ""],
+    cog2: ["", ""],
+    fel: ["", ""],
+    din: ["", ""],
+    ydt: [60, 8]
+  }
+};
+
+/* 2026 Ham Puan Katsayıları (tam nette 500,00; yks-puan.hesaplama.net 2026 referansına kalibre edildi) */
+const YKS_CALC_2026 = {
+  tyt: {
+    label: "TYT",
+    base: 156.20,
+    weights: { tr: 2.82, sos: 2.85, mat: 2.89, fen: 2.92 }
+  },
+  say: {
+    label: "SAY",
+    base: 126.79,
+    weights: { tr: 1.10, sos: 1.12, mat: 1.14, fen: 1.16, aytMat: 2.98, fiz: 2.98, kim: 2.96, bio: 2.97 }
+  },
+  ea: {
+    label: "EA",
+    base: 153.86,
+    weights: { tr: 1.00, sos: 1.02, mat: 1.04, fen: 1.06, aytMat: 2.82, edb: 2.76, tar1: 2.74, cog1: 2.75 }
+  },
+  soz: {
+    label: "SÖZ",
+    base: 132.46,
+    weights: { tr: 1.09, sos: 1.11, mat: 1.13, fen: 1.15, edb: 2.86, tar1: 2.84, cog1: 2.88, tar2: 2.98, cog2: 2.96, fel: 3.00, din: 2.98 }
+  },
+  dil: {
+    label: "DİL",
+    base: 103.00,
+    weights: { tr: 1.14, sos: 1.16, mat: 1.18, fen: 1.20, ydt: 3.2125 }
+  }
+};
+
+/* 2026 Yerleştirme (veya Ham) Puanına Göre Tahmini Sıralama Eğrileri (log-lineer interpolasyon) */
+const YKS_RANK_CURVES_2026 = {
+  tyt: {
+    totalCandidates: 2187743,
+    points: [
+      [560, 1],
+      [540, 1800],
+      [510, 12000],
+      [480, 32000],
+      [455, 65000],
+      [434.23, 106110],
+      [400, 195000],
+      [350, 420000],
+      [300, 820000],
+      [250, 1380000],
+      [200, 1880000],
+      [115, 2187743]
+    ]
+  },
+  say: {
+    totalCandidates: 1135718,
+    points: [
+      [560, 1],
+      [545, 700],
+      [530, 3200],
+      [510, 12000],
+      [490, 26000],
+      [460, 52000],
+      [422.16, 91724],
+      [380, 155000],
+      [330, 280000],
+      [270, 520000],
+      [200, 880000],
+      [115, 1135718]
+    ]
+  },
+  ea: {
+    totalCandidates: 1421290,
+    points: [
+      [560, 1],
+      [530, 150],
+      [500, 1100],
+      [465, 3100],
+      [431.43, 11660],
+      [400, 32000],
+      [360, 95000],
+      [310, 260000],
+      [260, 560000],
+      [200, 1040000],
+      [115, 1421290]
+    ]
+  },
+  soz: {
+    totalCandidates: 1085698,
+    points: [
+      [560, 1],
+      [500, 120],
+      [460, 1400],
+      [420, 11000],
+      [380, 42000],
+      [350.93, 80395],
+      [310, 195000],
+      [260, 440000],
+      [200, 820000],
+      [115, 1085698]
+    ]
+  },
+  dil: {
+    totalCandidates: 132826,
+    points: [
+      [560, 1],
+      [530, 350],
+      [500, 1600],
+      [470, 4200],
+      [432.81, 11497],
+      [400, 21500],
+      [350, 44000],
+      [300, 72000],
+      [240, 105000],
+      [115, 132826]
+    ]
+  }
+};

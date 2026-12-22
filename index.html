@@ -44,7 +44,20 @@
     </div>
 
     <div class="header-main-bar">
-      <div class="header-spacer" aria-hidden="true"></div>
+      <div class="header-left-cta">
+        <a href="#puan-hesaplama-kart" class="calc-nav-pill">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="2" width="16" height="20" rx="2" />
+            <line x1="8" y1="6" x2="16" y2="6" />
+            <line x1="8" y1="10" x2="10" y2="10" />
+            <line x1="14" y1="10" x2="16" y2="10" />
+            <line x1="8" y1="14" x2="10" y2="14" />
+            <line x1="14" y1="14" x2="16" y2="14" />
+            <line x1="8" y1="18" x2="16" y2="18" />
+          </svg>
+          <span>Puan Hesapla ↓</span>
+        </a>
+      </div>
 
       <a href="#top" class="brand-link" aria-label="12 A YKS Sayacı Ana Sayfa">
         <span class="brand-emblem" aria-hidden="true">
@@ -418,6 +431,187 @@
         </div>
       </section>
     </div>
+
+    <!-- TAM GENİŞLİK: TYT & AYT YKS Puan Hesaplama (yks-puan.hesaplama.net 2026 Sistemi) -->
+    <section
+      id="puan-hesaplama-kart"
+      class="card card-calculator"
+      aria-labelledby="calc-heading"
+    >
+      <div class="calc-card-header">
+        <div class="card-title-group">
+          <div class="icon-tile icon-tile-amber" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="2" width="16" height="20" rx="2" />
+              <line x1="8" y1="6" x2="16" y2="6" />
+              <line x1="8" y1="10" x2="8.01" y2="10" />
+              <line x1="12" y1="10" x2="12.01" y2="10" />
+              <line x1="16" y1="10" x2="16.01" y2="10" />
+              <line x1="8" y1="14" x2="8.01" y2="14" />
+              <line x1="12" y1="14" x2="12.01" y2="14" />
+              <line x1="16" y1="14" x2="16.01" y2="14" />
+              <line x1="8" y1="18" x2="16" y2="18" />
+            </svg>
+          </div>
+          <div>
+            <h2 id="calc-heading" class="calc-main-title">YKS Puan Hesaplama <span class="calc-title-tag">TYT • AYT • YDT</span></h2>
+            <span class="subtitle-caption">
+              <a href="https://yks-puan.hesaplama.net/" target="_blank" rel="noopener noreferrer" class="mini-link">yks-puan.hesaplama.net</a>
+              2026 YKS hesaplama sistemi ve tahmini sıralama aralıklarıyla uyumlu
+            </span>
+          </div>
+        </div>
+
+        <div class="calc-header-actions">
+          <button type="button" class="calc-ghost-btn" id="calc-sample-btn">Örnek Doldur</button>
+          <button type="button" class="calc-ghost-btn" id="calc-reset-btn">Sıfırla</button>
+        </div>
+      </div>
+
+      <div class="calc-layout">
+        <!-- SOL: Girdi Formu -->
+        <form id="calc-form" class="calc-inputs-col" novalidate>
+          <!-- 1. OBP / Diploma Notu Kutusu -->
+          <div class="calc-group calc-obp-group">
+            <div class="calc-group-head">
+              <h3 class="calc-group-title">Diploma Notu / OBP</h3>
+              <span id="calc-obp-preview" class="lang-count-badge">OBP: —</span>
+            </div>
+
+            <div class="obp-row">
+              <div class="obp-input-wrap">
+                <label for="calc-obp" class="obp-label">Diploma Notu (50–100) veya OBP (250–500)</label>
+                <input
+                  id="calc-obp"
+                  type="number"
+                  step="0.01"
+                  min="50"
+                  max="500"
+                  placeholder="Örn: 85 veya 425"
+                  class="calc-number-input obp-input"
+                />
+              </div>
+
+              <div class="obp-checks">
+                <label class="calc-check">
+                  <input type="checkbox" id="calc-broken-obp" />
+                  <span>Önceki yıl bir programa yerleştim <strong>(Kırık OBP • 0,06)</strong></span>
+                </label>
+                <label class="calc-check">
+                  <input type="checkbox" id="calc-extra-obp" />
+                  <span>Meslek lisesi / ilgili alan ek puanı <strong>(+0,06)</strong></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. TYT Testleri -->
+          <div class="calc-group">
+            <div class="calc-group-head">
+              <h3 class="calc-group-title">TYT — Temel Yeterlilik Testi <small>(120 Soru)</small></h3>
+              <span id="tyt-total-net" class="lang-dept-badge">0,00 Net</span>
+            </div>
+            <div class="test-table-head">
+              <span>Test</span>
+              <span>Doğru</span>
+              <span>Yanlış</span>
+              <span>Net</span>
+            </div>
+            <div id="calc-tyt-fields" class="test-rows"></div>
+          </div>
+
+          <!-- 3. AYT & YDT Testleri -->
+          <div class="calc-group">
+            <div class="calc-group-head">
+              <h3 class="calc-group-title">AYT & YDT — Alan Yeterlilik Testleri</h3>
+              <span id="ayt-total-net" class="lang-dept-badge lang-dept-amber">AYT: 0,00 Net</span>
+            </div>
+
+            <div class="ayt-subgrids">
+              <div class="ayt-subcard">
+                <h4 class="ayt-subtitle">AYT Sayısal <small>(80 Soru)</small></h4>
+                <div class="test-table-head compact-head">
+                  <span>Test</span><span>D</span><span>Y</span><span>Net</span>
+                </div>
+                <div id="calc-ayt-say-fields" class="test-rows"></div>
+              </div>
+
+              <div class="ayt-subcard">
+                <h4 class="ayt-subtitle">Edebiyat – Sosyal 1 <small>(40 Soru)</small></h4>
+                <div class="test-table-head compact-head">
+                  <span>Test</span><span>D</span><span>Y</span><span>Net</span>
+                </div>
+                <div id="calc-ayt-ea-fields" class="test-rows"></div>
+              </div>
+
+              <div class="ayt-subcard">
+                <h4 class="ayt-subtitle">Sosyal Bilimler 2 <small>(40 Soru)</small></h4>
+                <div class="test-table-head compact-head">
+                  <span>Test</span><span>D</span><span>Y</span><span>Net</span>
+                </div>
+                <div id="calc-ayt-soz-fields" class="test-rows"></div>
+              </div>
+
+              <div class="ayt-subcard">
+                <h4 class="ayt-subtitle">YDT — Yabancı Dil <small>(80 Soru)</small></h4>
+                <div class="test-table-head compact-head">
+                  <span>Test</span><span>D</span><span>Y</span><span>Net</span>
+                </div>
+                <div id="calc-ydt-fields" class="test-rows"></div>
+                <p class="ydt-hint">Doğrudan net girmek için Doğru kutusuna neti yazıp Yanlış'ı boş bırakabilirsiniz.</p>
+              </div>
+            </div>
+          </div>
+
+          <div id="calc-warning" class="calc-warning" role="alert" hidden></div>
+
+          <div class="calc-submit-bar">
+            <button type="submit" class="calc-submit-btn" id="calc-submit-btn">
+              Puanı Hesapla
+            </button>
+            <span class="calc-auto-hint">Değer girdikçe sonuçlar anlık güncellenir.</span>
+          </div>
+        </form>
+
+        <!-- SAĞ: ÖSYM Koyu Lacivert Sonuç Paneli -->
+        <aside class="calc-results-col" aria-live="polite">
+          <div class="calc-results-top">
+            <span class="calc-results-eyebrow">2026 YKS Hesaplama Sonuçları</span>
+            <div class="calc-summary-strip">
+              <div class="calc-sum-item">
+                <span>TYT Net</span>
+                <strong id="res-tyt-net">0,00</strong>
+              </div>
+              <div class="calc-sum-item">
+                <span>AYT Net</span>
+                <strong id="res-ayt-net">0,00</strong>
+              </div>
+              <div class="calc-sum-item">
+                <span>OBP Katkısı</span>
+                <strong id="res-aobp-val">—</strong>
+              </div>
+            </div>
+          </div>
+
+          <div id="calc-score-cards" class="score-cards-list"></div>
+
+          <div class="calc-results-foot">
+            <button type="button" id="calc-copy-btn" class="calc-copy-btn">Sonuçları Kopyala</button>
+            <a
+              href="https://yks-puan.hesaplama.net/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="calc-ext-link"
+            >
+              hesaplama.net ↗
+            </a>
+          </div>
+          <p class="calc-disclaimer">
+            Puanlar 2026 katsayı tahminiyle hesaplanır; sınav zorluğu ve standart sapmaya göre küçük farklılık gösterebilir. Resmî sonuç için ÖSYM belgesini esas alınız.
+          </p>
+        </aside>
+      </div>
+    </section>
   </main>
 
   <!-- Alt Kurumsal Footer (ÖSYM koyu lacivert #0E104B footer yapısından esinlenilmiştir) -->
@@ -447,6 +641,7 @@
           <li><a href="#dua-kart">Günün Duası</a></li>
           <li><a href="#erasmus-kart">Avrupa'da Erasmus+</a></li>
           <li><a href="#universiteler-kart">Üniversite & Bölüm 2026 Sıralama</a></li>
+          <li><a href="#puan-hesaplama-kart">YKS Puan Hesaplama</a></li>
         </ul>
       </div>
 

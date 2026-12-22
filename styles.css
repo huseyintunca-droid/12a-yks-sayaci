@@ -201,8 +201,31 @@ a:focus-visible {
   padding: 12px 24px;
 }
 
-.header-spacer {
+.header-left-cta {
+  display: flex;
+  justify-content: flex-start;
   min-width: 0;
+}
+
+.calc-nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--osym-secondary);
+  color: #FFFFFF;
+  font-family: var(--font-heading);
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 8px 15px;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(25, 29, 136, 0.22);
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.calc-nav-pill:hover {
+  background: var(--osym-secondary-hover);
+  transform: translateY(-1px);
 }
 
 .brand-link {
@@ -1377,6 +1400,542 @@ a:focus-visible {
 }
 
 /* ==========================================================================
+   Tam Genişlik: TYT & AYT YKS Puan Hesaplama Bölümü
+   ========================================================================== */
+.card-calculator {
+  margin-top: 24px;
+  padding: 24px;
+  border-top: 4px solid var(--osym-secondary);
+}
+
+.calc-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.calc-main-title {
+  font-size: 1.32rem;
+  font-weight: 800;
+  color: var(--osym-navy);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.calc-title-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-badge-blue);
+  color: var(--osym-secondary);
+}
+
+.calc-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.calc-ghost-btn {
+  border: 1px solid var(--border-card);
+  background: #FFFFFF;
+  color: var(--osym-navy);
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 7px 14px;
+  border-radius: 9px;
+  transition: all 0.16s ease;
+}
+
+.calc-ghost-btn:hover {
+  border-color: var(--osym-primary);
+  background: var(--osym-primary-soft);
+  color: var(--osym-primary-text-dark);
+}
+
+.calc-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.52fr) minmax(350px, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.calc-inputs-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.calc-group {
+  background: #F8FAFD;
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.calc-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.calc-group-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--osym-navy);
+}
+
+.calc-group-title small {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--osym-muted);
+}
+
+/* OBP Bölümü */
+.obp-row {
+  display: grid;
+  grid-template-columns: minmax(210px, 260px) 1fr;
+  gap: 14px;
+  align-items: center;
+}
+
+.obp-input-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.obp-label {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--osym-body);
+}
+
+.calc-number-input {
+  width: 100%;
+  height: 36px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1.5px solid #CFD8EA;
+  background: #FFFFFF;
+  color: var(--osym-navy);
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.obp-input {
+  text-align: left;
+  padding: 6px 11px;
+  height: 38px;
+}
+
+.calc-number-input:focus {
+  outline: none;
+  border-color: var(--osym-primary);
+  box-shadow: 0 0 0 3px rgba(247, 164, 0, 0.2);
+}
+
+.obp-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.calc-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: var(--osym-body);
+  cursor: pointer;
+}
+
+.calc-check input[type="checkbox"] {
+  margin-top: 2px;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--osym-secondary);
+  flex-shrink: 0;
+}
+
+.calc-check strong {
+  color: var(--osym-heading);
+}
+
+/* Test Satırları */
+.test-table-head,
+.test-row {
+  display: grid;
+  grid-template-columns: minmax(110px, 1.5fr) 74px 74px 66px;
+  gap: 8px;
+  align-items: center;
+}
+
+.compact-head,
+.ayt-subcard .test-row {
+  grid-template-columns: minmax(90px, 1.45fr) 58px 58px 56px;
+  gap: 6px;
+}
+
+.test-table-head {
+  padding: 0 4px 6px;
+  font-size: 0.69rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--osym-muted);
+}
+
+.test-table-head span:not(:first-child) {
+  text-align: center;
+}
+
+.test-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.test-row {
+  padding: 5px 6px;
+  background: #FFFFFF;
+  border: 1px solid var(--border-soft);
+  border-radius: 9px;
+}
+
+.test-row.has-error {
+  border-color: #DC2626;
+  background: #FEF2F2;
+}
+
+.test-name {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--osym-heading);
+  line-height: 1.2;
+}
+
+.test-name small {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 500;
+  color: var(--osym-muted);
+}
+
+.net-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  border-radius: 7px;
+  background: var(--surface-badge-blue);
+  color: var(--osym-secondary);
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.ayt-subgrids {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ayt-subcard {
+  background: #FFFFFF;
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.ayt-subcard .test-row {
+  background: #FAFBFD;
+  padding: 4px 5px;
+}
+
+.ayt-subcard .calc-number-input {
+  height: 32px;
+  font-size: 0.8rem;
+  padding: 2px 5px;
+}
+
+.ayt-subtitle {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--osym-secondary);
+  margin-bottom: 8px;
+}
+
+.ayt-subtitle small {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--osym-muted);
+}
+
+.ydt-hint {
+  margin: 10px 0 0;
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: var(--osym-muted);
+  background: var(--osym-primary-soft);
+  border: 1px solid #F7DFC3;
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+.calc-warning {
+  background: #FEF2F2;
+  color: #991B1B;
+  border: 1px solid #FCA5A5;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.calc-submit-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.calc-submit-btn {
+  border: none;
+  background: var(--osym-primary);
+  color: #FFFFFF;
+  font-family: var(--font-heading);
+  font-size: 0.94rem;
+  font-weight: 800;
+  padding: 11px 28px;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(247, 164, 0, 0.34);
+  transition: background-color 0.16s ease, transform 0.16s ease;
+}
+
+.calc-submit-btn:hover {
+  background: var(--osym-primary-hover);
+  transform: translateY(-1px);
+}
+
+.calc-auto-hint {
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--osym-muted);
+}
+
+/* SAĞ: Koyu Lacivert Hesaplama Sonuç Paneli */
+.calc-results-col {
+  background: linear-gradient(155deg, #14176C 0%, #0E104B 58%, #050628 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 4px solid var(--osym-primary);
+  border-radius: 15px;
+  padding: 18px;
+  color: #FFFFFF;
+  box-shadow: var(--shadow-clock);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.calc-results-eyebrow {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #E1E8FE;
+  margin-bottom: 10px;
+}
+
+.calc-summary-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.calc-sum-item {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 10px;
+  padding: 8px 6px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.calc-sum-item span {
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: #B8B9DA;
+}
+
+.calc-sum-item strong {
+  font-family: var(--font-digital);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--osym-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.score-cards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.score-result-card {
+  background: rgba(5, 6, 40, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 11px;
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.score-result-card.is-active {
+  border-color: rgba(247, 164, 0, 0.36);
+}
+
+.score-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.score-rank-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #D5DAF4;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+
+.score-result-card.is-active .score-rank-badge {
+  color: #FFD789;
+  background: rgba(247, 164, 0, 0.16);
+  border: 1px solid rgba(247, 164, 0, 0.35);
+}
+
+.score-values-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.score-val-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.score-val-cell span {
+  font-size: 0.66rem;
+  color: #B8B9DA;
+  font-weight: 600;
+}
+
+.score-ham {
+  font-family: var(--font-digital);
+  font-size: 1rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  font-variant-numeric: tabular-nums;
+}
+
+.score-yerl {
+  font-family: var(--font-digital);
+  font-size: 1.04rem;
+  font-weight: 800;
+  color: var(--osym-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.score-extra-row {
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: #D5DAF4;
+}
+
+.score-extra-row strong {
+  font-family: var(--font-digital);
+  color: #86EFAC;
+  font-variant-numeric: tabular-nums;
+}
+
+.calc-results-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.calc-copy-btn {
+  flex: 1;
+  border: none;
+  background: var(--osym-primary);
+  color: var(--osym-navy-deep);
+  font-family: var(--font-heading);
+  font-size: 0.82rem;
+  font-weight: 800;
+  padding: 9px 14px;
+  border-radius: 9px;
+  transition: background-color 0.16s ease;
+}
+
+.calc-copy-btn:hover {
+  background: #FFB626;
+}
+
+.calc-ext-link {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #E1E8FE;
+  white-space: nowrap;
+}
+
+.calc-ext-link:hover {
+  color: var(--osym-primary);
+}
+
+.calc-disclaimer {
+  margin: 0;
+  font-size: 0.69rem;
+  line-height: 1.42;
+  color: #A9ACCE;
+}
+
+/* ==========================================================================
    Alt Kurumsal Footer (ÖSYM #0E104B)
    ========================================================================== */
 .site-footer {
@@ -1480,12 +2039,17 @@ a:focus-visible {
     padding: 12px 16px;
   }
 
-  .header-spacer {
-    display: none;
+  .header-left-cta {
+    justify-content: center;
+    order: 3;
   }
 
   .header-cta-wrap {
     justify-content: center;
+  }
+
+  .calc-layout {
+    grid-template-columns: 1fr;
   }
 
   .dashboard-grid {
@@ -1551,6 +2115,21 @@ a:focus-visible {
 
   .card-countdown {
     padding: 18px 14px;
+  }
+
+  .card-calculator {
+    padding: 16px 12px;
+  }
+
+  .obp-row,
+  .ayt-subgrids {
+    grid-template-columns: 1fr;
+  }
+
+  .test-table-head,
+  .test-row {
+    grid-template-columns: minmax(86px, 1.35fr) 56px 56px 52px;
+    gap: 5px;
   }
 
   .countdown-heading {

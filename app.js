@@ -142,7 +142,29 @@
     resDeptName: document.getElementById("res-dept-name"),
     resRankValue: document.getElementById("res-rank-value"),
     resCity: document.getElementById("res-city"),
-    resUniType: document.getElementById("res-uni-type")
+    resUniType: document.getElementById("res-uni-type"),
+
+    // YKS Puan Hesaplama
+    calcForm: document.getElementById("calc-form"),
+    calcObp: document.getElementById("calc-obp"),
+    calcObpPreview: document.getElementById("calc-obp-preview"),
+    calcBrokenObp: document.getElementById("calc-broken-obp"),
+    calcExtraObp: document.getElementById("calc-extra-obp"),
+    calcTytFields: document.getElementById("calc-tyt-fields"),
+    calcAytSayFields: document.getElementById("calc-ayt-say-fields"),
+    calcAytEaFields: document.getElementById("calc-ayt-ea-fields"),
+    calcAytSozFields: document.getElementById("calc-ayt-soz-fields"),
+    calcYdtFields: document.getElementById("calc-ydt-fields"),
+    tytTotalNet: document.getElementById("tyt-total-net"),
+    aytTotalNet: document.getElementById("ayt-total-net"),
+    calcWarning: document.getElementById("calc-warning"),
+    calcSampleBtn: document.getElementById("calc-sample-btn"),
+    calcResetBtn: document.getElementById("calc-reset-btn"),
+    calcCopyBtn: document.getElementById("calc-copy-btn"),
+    resTytNet: document.getElementById("res-tyt-net"),
+    resAytNet: document.getElementById("res-ayt-net"),
+    resAobpVal: document.getElementById("res-aobp-val"),
+    calcScoreCards: document.getElementById("calc-score-cards")
   };
 
   /* 1. Canlı Dijital Geri Sayım */
@@ -422,6 +444,322 @@
     el.deptSelect.addEventListener("change", () => {
       renderRankingResult();
     });
+
+    if (el.calcForm) {
+      el.calcForm.addEventListener("input", calculateYksScores);
+      el.calcForm.addEventListener("change", calculateYksScores);
+      el.calcForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        calculateYksScores();
+        el.calcScoreCards.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    }
+
+    if (el.calcSampleBtn) {
+      el.calcSampleBtn.addEventListener("click", fillCalculatorSample);
+    }
+
+    if (el.calcResetBtn) {
+      el.calcResetBtn.addEventListener("click", resetCalculator);
+    }
+
+    if (el.calcCopyBtn) {
+      el.calcCopyBtn.addEventListener("click", copyCalculatorResults);
+    }
+  }
+
+  /* 6. TYT & AYT & YDT YKS Puan Hesaplama (yks-puan.hesaplama.net 2026 Sistemi) */
+  let lastCalcSummaryText = "";
+
+  function allCalcTests() {
+    return [
+      ...YKS_CALC_TESTS.tyt,
+      ...YKS_CALC_TESTS.aytSay,
+      ...YKS_CALC_TESTS.aytEa,
+      ...YKS_CALC_TESTS.aytSoz,
+      ...YKS_CALC_TESTS.ydt
+    ];
+  }
+
+  function formatTrNumber(val, decimals = 2) {
+    return val.toLocaleString("tr-TR", {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals
+    });
+  }
+
+  function buildTestGroupRows(container, list) {
+    if (!container) return;
+    container.innerHTML = list
+      .map(
+        (t) => `
+        <div class="test-row" data-test-row="${t.key}">
+          <span class="test-name">${t.label}<small>En fazla ${t.max} soru</small></span>
+          <input
+            type="number"
+            class="calc-number-input"
+            id="d-${t.key}"
+            data-calc-d="${t.key}"
+            min="0"
+            max="${t.max}"
+            step="0.25"
+            placeholder="0"
+            aria-label="${t.label} Doğru"
+          />
+          <input
+            type="number"
+            class="calc-number-input"
+            id="y-${t.key}"
+            data-calc-y="${t.key}"
+            min="0"
+            max="${t.max}"
+            step="1"
+            placeholder="0"
+            aria-label="${t.label} Yanlış"
+          />
+          <span class="net-pill" id="net-${t.key}">0,00</span>
+        </div>`
+      )
+      .join("");
+  }
+
+  function initCalculator() {
+    buildTestGroupRows(el.calcTytFields, YKS_CALC_TESTS.tyt);
+    buildTestGroupRows(el.calcAytSayFields, YKS_CALC_TESTS.aytSay);
+    buildTestGroupRows(el.calcAytEaFields, YKS_CALC_TESTS.aytEa);
+    buildTestGroupRows(el.calcAytSozFields, YKS_CALC_TESTS.aytSoz);
+    buildTestGroupRows(el.calcYdtFields, YKS_CALC_TESTS.ydt);
+    calculateYksScores();
+  }
+
+  function estimateRank2026(scoreType, score) {
+    const curve = YKS_RANK_CURVES_2026[scoreType];
+    if (!curve || score < 115) return null;
+    const pts = curve.points;
+    if (score >= pts[0][0]) return 1;
+    for (let i = 0; i < pts.length - 1; i += 1) {
+      const [sHigh, rHigh] = pts[i];
+      const [sLow, rLow] = pts[i + 1];
+      if (score <= sHigh && score >= sLow) {
+        const t = (sHigh - score) / (sHigh - sLow);
+        const logRank = Math.log(Math.max(1, rHigh)) + t * (Math.log(Math.max(1, rLow)) - Math.log(Math.max(1, rHigh)));
+        return Math.min(curve.totalCandidates, Math.max(1, Math.round(Math.exp(logRank))));
+      }
+    }
+    return curve.totalCandidates;
+  }
+
+  function parseInputNum(inputEl) {
+    if (!inputEl || inputEl.value.trim() === "") return 0;
+    const parsed = parseFloat(inputEl.value.replace(",", "."));
+    return Number.isFinite(parsed) ? parsed : 0;
+  }
+
+  function calculateYksScores() {
+    const nets = {};
+    const warnings = [];
+
+    allCalcTests().forEach((t) => {
+      const dEl = document.getElementById(`d-${t.key}`);
+      const yEl = document.getElementById(`y-${t.key}`);
+      const rowEl = document.querySelector(`[data-test-row="${t.key}"]`);
+      const netEl = document.getElementById(`net-${t.key}`);
+
+      const d = parseInputNum(dEl);
+      const y = parseInputNum(yEl);
+      let rowError = false;
+
+      if (d < 0 || y < 0 || d + y > t.max) {
+        rowError = true;
+        warnings.push(`${t.label}: Doğru + Yanlış toplamı 0–${t.max} aralığında olmalıdır.`);
+      }
+
+      if (rowEl) rowEl.classList.toggle("has-error", rowError);
+      const net = Math.max(-t.max / 4, d - y / 4);
+      nets[t.key] = net;
+      if (netEl) netEl.textContent = formatTrNumber(net, 2);
+    });
+
+    const tytNetTotal = nets.tr + nets.sos + nets.mat + nets.fen;
+    const aytNetTotal =
+      nets.aytMat + nets.fiz + nets.kim + nets.bio +
+      nets.edb + nets.tar1 + nets.cog1 +
+      nets.tar2 + nets.cog2 + nets.fel + nets.din;
+
+    el.tytTotalNet.textContent = `${formatTrNumber(tytNetTotal, 2)} Net`;
+    el.aytTotalNet.textContent = `AYT: ${formatTrNumber(aytNetTotal, 2)} Net`;
+    el.resTytNet.textContent = formatTrNumber(tytNetTotal, 2);
+    el.resAytNet.textContent = formatTrNumber(aytNetTotal, 2);
+
+    // OBP / AOBP Hesabı
+    const obpRawStr = el.calcObp.value.trim();
+    const broken = el.calcBrokenObp.checked;
+    const extra = el.calcExtraObp.checked;
+    let obp = null;
+    let aobp = 0;
+    let aobpExtra = 0;
+
+    if (obpRawStr !== "") {
+      const obpRaw = parseFloat(obpRawStr.replace(",", "."));
+      if (Number.isFinite(obpRaw) && obpRaw >= 50 && obpRaw <= 100) {
+        obp = obpRaw * 5;
+      } else if (Number.isFinite(obpRaw) && obpRaw >= 250 && obpRaw <= 500) {
+        obp = obpRaw;
+      } else {
+        warnings.push("Diploma notu 50–100, OBP ise 250–500 aralığında olmalıdır.");
+      }
+    }
+
+    if (obp !== null) {
+      const coeff = broken ? 0.06 : 0.12;
+      aobp = obp * coeff;
+      aobpExtra = extra ? aobp + obp * (broken ? 0.03 : 0.06) : aobp;
+      el.calcObpPreview.textContent = `OBP: ${formatTrNumber(obp, 2)} • +${formatTrNumber(aobp, 2)}`;
+      el.resAobpVal.textContent = `+${formatTrNumber(aobp, 2)}`;
+    } else {
+      el.calcObpPreview.textContent = "OBP: —";
+      el.resAobpVal.textContent = "—";
+    }
+
+    if (warnings.length > 0) {
+      el.calcWarning.hidden = false;
+      el.calcWarning.textContent = warnings[0];
+    } else {
+      el.calcWarning.hidden = true;
+      el.calcWarning.textContent = "";
+    }
+
+    // 0,5 Net Uygunluk Kuralları (ÖSYM)
+    const tytValid = nets.tr >= 0.5 || nets.mat >= 0.5;
+    const eligibility = {
+      tyt: tytValid,
+      say: tytValid && (nets.aytMat >= 0.5 || nets.fiz >= 0.5 || nets.kim >= 0.5 || nets.bio >= 0.5),
+      ea: tytValid && (nets.aytMat >= 0.5 || nets.edb >= 0.5 || nets.tar1 >= 0.5 || nets.cog1 >= 0.5),
+      soz: tytValid && (nets.edb >= 0.5 || nets.tar1 >= 0.5 || nets.cog1 >= 0.5 || nets.tar2 >= 0.5 || nets.cog2 >= 0.5 || nets.fel >= 0.5 || nets.din >= 0.5),
+      dil: tytValid && nets.ydt >= 0.5
+    };
+
+    const pillClasses = {
+      tyt: "score-type-pill score-say",
+      say: "score-type-pill score-say",
+      ea: "score-type-pill score-ea",
+      soz: "score-type-pill score-soz",
+      dil: "score-type-pill score-dil"
+    };
+
+    const summaryLines = [
+      "12 A YKS Sayacı — 2026 YKS Puan Hesaplama Sonuçları",
+      `TYT Toplam Net: ${formatTrNumber(tytNetTotal, 2)} | AYT Toplam Net: ${formatTrNumber(aytNetTotal, 2)} | YDT Net: ${formatTrNumber(nets.ydt, 2)}`,
+      obp !== null ? `OBP: ${formatTrNumber(obp, 2)} | AOBP: +${formatTrNumber(aobp, 2)}${broken ? " (Kırık OBP)" : ""}` : "OBP: Girilmedi"
+    ];
+
+    el.calcScoreCards.innerHTML = ["tyt", "say", "ea", "soz", "dil"]
+      .map((typeKey) => {
+        const cfg = YKS_CALC_2026[typeKey];
+        const isActive = eligibility[typeKey];
+
+        if (!isActive) {
+          return `
+          <div class="score-result-card">
+            <div class="score-card-top">
+              <span class="${pillClasses[typeKey]}">${cfg.label}</span>
+              <span class="score-rank-badge">En az 0,5 net gerekli</span>
+            </div>
+            <div class="score-values-grid">
+              <div class="score-val-cell">
+                <span>Ham Puan</span>
+                <strong class="score-ham">—</strong>
+              </div>
+              <div class="score-val-cell">
+                <span>Yerleştirme (Y-${cfg.label})</span>
+                <strong class="score-yerl">—</strong>
+              </div>
+            </div>
+          </div>`;
+        }
+
+        let rawScore = cfg.base;
+        Object.entries(cfg.weights).forEach(([fieldKey, weight]) => {
+          rawScore += nets[fieldKey] * weight;
+        });
+        rawScore = Math.min(500, Math.max(100, rawScore));
+
+        const placedScore = obp !== null ? rawScore + aobp : null;
+        const extraScore = obp !== null && extra ? rawScore + aobpExtra : null;
+        const rankBasis = placedScore !== null ? placedScore : rawScore;
+        const estRank = estimateRank2026(typeKey, rankBasis);
+        const rankLabel = estRank ? `2026 Tahmini: ~${estRank.toLocaleString("tr-TR")}.` : "Hesaplandı";
+
+        summaryLines.push(
+          `${cfg.label}: Ham ${formatTrNumber(rawScore, 3)}${placedScore !== null ? ` | Y-${cfg.label} ${formatTrNumber(placedScore, 3)}` : ""}${extraScore !== null ? ` | Ek Puanlı ${formatTrNumber(extraScore, 3)}` : ""}${estRank ? ` (~${estRank.toLocaleString("tr-TR")}.)` : ""}`
+        );
+
+        return `
+        <div class="score-result-card is-active">
+          <div class="score-card-top">
+            <span class="${pillClasses[typeKey]}">${cfg.label}</span>
+            <span class="score-rank-badge">${rankLabel}</span>
+          </div>
+          <div class="score-values-grid">
+            <div class="score-val-cell">
+              <span>Ham Puan</span>
+              <strong class="score-ham">${formatTrNumber(rawScore, 3)}</strong>
+            </div>
+            <div class="score-val-cell">
+              <span>Yerleştirme (Y-${cfg.label})</span>
+              <strong class="score-yerl">${placedScore !== null ? formatTrNumber(placedScore, 3) : "—"}</strong>
+            </div>
+          </div>
+          ${
+            extraScore !== null
+              ? `<div class="score-extra-row"><span>Ek Puanlı (Y-${cfg.label})</span><strong>${formatTrNumber(extraScore, 3)}</strong></div>`
+              : ""
+          }
+        </div>`;
+      })
+      .join("");
+
+    lastCalcSummaryText = summaryLines.join("\n");
+  }
+
+  function fillCalculatorSample() {
+    el.calcObp.value = String(YKS_CALC_SAMPLE.obp);
+    el.calcBrokenObp.checked = YKS_CALC_SAMPLE.broken;
+    el.calcExtraObp.checked = YKS_CALC_SAMPLE.extra;
+    Object.entries(YKS_CALC_SAMPLE.fields).forEach(([key, [d, y]]) => {
+      const dEl = document.getElementById(`d-${key}`);
+      const yEl = document.getElementById(`y-${key}`);
+      if (dEl) dEl.value = d === "" ? "" : String(d);
+      if (yEl) yEl.value = y === "" ? "" : String(y);
+    });
+    calculateYksScores();
+  }
+
+  function resetCalculator() {
+    el.calcObp.value = "";
+    el.calcBrokenObp.checked = false;
+    el.calcExtraObp.checked = false;
+    allCalcTests().forEach((t) => {
+      const dEl = document.getElementById(`d-${t.key}`);
+      const yEl = document.getElementById(`y-${t.key}`);
+      if (dEl) dEl.value = "";
+      if (yEl) yEl.value = "";
+    });
+    calculateYksScores();
+  }
+
+  function copyCalculatorResults() {
+    if (!lastCalcSummaryText) return;
+    const done = () => {
+      const orig = el.calcCopyBtn.textContent;
+      el.calcCopyBtn.textContent = "Kopyalandı ✓";
+      window.setTimeout(() => {
+        el.calcCopyBtn.textContent = orig;
+      }, 1800);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(lastCalcSummaryText).then(done).catch(() => {});
+    }
   }
 
   /* Başlat */
@@ -431,6 +769,7 @@
     renderDua();
     renderErasmus();
     initUniversitySelector();
+    initCalculator();
     updateCountdown();
     bindEvents();
     window.setInterval(updateCountdown, 1000);
