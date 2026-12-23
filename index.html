@@ -19,6 +19,7 @@
 
   <link rel="stylesheet" href="styles.css" />
   <script src="data.js" defer></script>
+  <script src="yokatlas-data.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -565,7 +566,7 @@
           </span>
           <span class="module-heading-wrap">
             <span class="module-title">Üniversite & Bölüm 2026 Sıralama</span>
-            <span class="module-preview">18 Üniversite • 102 Bölüm • ÖSYM / YÖK Atlas</span>
+            <span id="preview-universiteler" class="module-preview">228 Üniversite • 21.493 Program • ÖSYM / YÖK Atlas 2026</span>
           </span>
           <span class="module-pill">2026 Taban</span>
           <span class="module-chevron" aria-hidden="true">
@@ -584,8 +585,16 @@
                     <span class="step-badge">1</span>
                     <span>Üniversite Seçin</span>
                   </label>
-                  <span id="uni-count-badge" class="module-pill pill-sm">18 Üniversite</span>
+                  <span id="uni-count-badge" class="module-pill pill-sm">-- Üniversite</span>
                 </div>
+                <input
+                  type="search"
+                  id="uni-search"
+                  class="glass-input selector-search-input"
+                  placeholder="Üniversite veya şehir ara (örn: ODTÜ, Sakarya, İstanbul)..."
+                  aria-label="Üniversite ara"
+                  autocomplete="off"
+                />
                 <select id="uni-select" class="glass-select" aria-label="Üniversite seçiniz"></select>
               </div>
 
@@ -597,6 +606,22 @@
                   </label>
                   <span id="dept-count-badge" class="module-pill pill-sm">-- Bölüm</span>
                 </div>
+                <div id="dept-score-filter" class="score-filter-bar" role="group" aria-label="Puan türüne göre filtrele">
+                  <button type="button" class="score-filter-btn active" data-score-filter="ALL">Tümü</button>
+                  <button type="button" class="score-filter-btn" data-score-filter="SAY">SAY</button>
+                  <button type="button" class="score-filter-btn" data-score-filter="EA">EA</button>
+                  <button type="button" class="score-filter-btn" data-score-filter="SÖZ">SÖZ</button>
+                  <button type="button" class="score-filter-btn" data-score-filter="DİL">DİL</button>
+                  <button type="button" class="score-filter-btn" data-score-filter="TYT">TYT</button>
+                </div>
+                <input
+                  type="search"
+                  id="dept-search"
+                  class="glass-input selector-search-input"
+                  placeholder="Bölüm veya fakülte ara (örn: Bilgisayar, Hukuk, İngiliz)..."
+                  aria-label="Bölüm ara"
+                  autocomplete="off"
+                />
                 <select id="dept-select" class="glass-select" aria-label="Bölüm seçiniz"></select>
               </div>
 
@@ -610,16 +635,22 @@
                 </div>
                 <div class="result-target">
                   <span id="res-uni-name" class="result-uni">--</span>
+                  <span id="res-faculty-name" class="result-faculty">--</span>
                   <strong id="res-dept-name" class="result-dept">--</strong>
                 </div>
                 <div class="result-rank-panel">
                   <span id="res-rank-value" class="result-rank-digits">--</span>
-                  <span class="result-rank-suffix">. sıra</span>
+                  <span id="res-rank-suffix" class="result-rank-suffix">. sıra</span>
                 </div>
                 <div class="result-meta-row">
                   <span id="res-city" class="result-meta-pill">--</span>
                   <span id="res-uni-type" class="result-meta-pill">--</span>
-                  <span class="result-meta-pill result-meta-pill-amber">2026 ÖSYM</span>
+                  <span id="res-level-type" class="result-meta-pill">--</span>
+                  <span id="res-burs-pill" class="result-meta-pill">--</span>
+                  <span id="res-min-puan" class="result-meta-pill">--</span>
+                  <span id="res-kontenjan" class="result-meta-pill">--</span>
+                  <span id="res-program-code" class="result-meta-pill">--</span>
+                  <span class="result-meta-pill result-meta-pill-amber">2026 YÖK Atlas</span>
                 </div>
               </div>
             </div>

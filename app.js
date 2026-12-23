@@ -19,6 +19,7 @@
     cityOffset: 0,
     erasmusTab: "kentler",
     authTab: "register",
+    deptScoreFilter: "ALL",
     lastRenderedDayKey: ""
   };
 
@@ -202,17 +203,28 @@
     resAobpVal: document.getElementById("res-aobp-val"),
     calcScoreCards: document.getElementById("calc-score-cards"),
 
-    // Modül 4: Üniversite Seçici
+    // Modül 4: Üniversite Seçici (YÖK Atlas 2026)
+    previewUniversiteler: document.getElementById("preview-universiteler"),
     uniCountBadge: document.getElementById("uni-count-badge"),
+    uniSearch: document.getElementById("uni-search"),
     uniSelect: document.getElementById("uni-select"),
     deptCountBadge: document.getElementById("dept-count-badge"),
+    deptScoreFilter: document.getElementById("dept-score-filter"),
+    deptSearch: document.getElementById("dept-search"),
     deptSelect: document.getElementById("dept-select"),
     resScoreType: document.getElementById("res-score-type"),
     resUniName: document.getElementById("res-uni-name"),
+    resFacultyName: document.getElementById("res-faculty-name"),
     resDeptName: document.getElementById("res-dept-name"),
     resRankValue: document.getElementById("res-rank-value"),
+    resRankSuffix: document.getElementById("res-rank-suffix"),
     resCity: document.getElementById("res-city"),
     resUniType: document.getElementById("res-uni-type"),
+    resLevelType: document.getElementById("res-level-type"),
+    resBursPill: document.getElementById("res-burs-pill"),
+    resMinPuan: document.getElementById("res-min-puan"),
+    resKontenjan: document.getElementById("res-kontenjan"),
+    resProgramCode: document.getElementById("res-program-code"),
 
     // Modül 5: Motivasyon
     previewMotivasyon: document.getElementById("preview-motivasyon"),
@@ -1087,49 +1099,300 @@
     }
   }
 
-  /* 4. Üniversite → Bölüm → 2026 ÖSYM Taban Sıralaması Seçicisi */
+  /* 4. Üniversite → Bölüm → 2026 ÖSYM / YÖK Atlas Taban Sıralaması Seçicisi */
+  const UNI_TYPE_ORDER = ["Devlet", "Vakıf", "Vakıf MYO", "KKTC", "Yurt Dışı"];
+  const UNI_ALIASES = {
+    odtu: "orta dogu teknik",
+    itu: "istanbul teknik",
+    ytu: "yildiz teknik",
+    ktu: "karadeniz teknik",
+    deu: "dokuz eylul",
+    gtu: "gebze teknik",
+    iyte: "izmir yuksek teknoloji",
+    msgsu: "mimar sinan",
+    sbu: "saglik bilimleri",
+    omu: "ondokuz mayis",
+    sdu: "suleyman demirel",
+    beu: "zonguldak bulent ecevit",
+    zbeu: "zonguldak bulent ecevit",
+    sau: "sakarya universitesi",
+    subu: "sakarya uygulamali",
+    pau: "pamukkale",
+    eru: "erciyes",
+    aibu: "bolu abant izzet baysal",
+    baibu: "bolu abant izzet baysal",
+    cbu: "manisa celal bayar",
+    mcbu: "manisa celal bayar",
+    kmu: "karamanoglu",
+    ksu: "kahramanmaras sutcu imam",
+    hacu: "hacettepe",
+    hu: "hacettepe",
+    bau: "bahcesehir",
+    agu: "abdullah gul",
+    asbu: "ankara sosyal bilimler",
+    aybu: "ankara yildirim beyazit",
+    ahbvu: "ankara haci bayram veli",
+    iuc: "istanbul universitesi-cerrahpasa",
+    boun: "bogazici"
+  };
+
+  let yokUniversities = [];
+  let yokUniMap = new Map();
+  let currentFilteredPrograms = [];
+  let yokMeta = { year: 2026, totalUniversities: 0, totalPrograms: 0 };
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function normalizeTrSearch(str) {
+    if (!str) return "";
+    return String(str)
+      .replace(/İ/g, "i")
+      .replace(/I/g, "ı")
+      .toLowerCase()
+      .replace(/ç/g, "c")
+      .replace(/ğ/g, "g")
+      .replace(/ı/g, "i")
+      .replace(/ö/g, "o")
+      .replace(/ş/g, "s")
+      .replace(/ü/g, "u")
+      .replace(/â/g, "a")
+      .replace(/î/g, "i")
+      .replace(/û/g, "u")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function loadYokAtlasData() {
+    const raw = window.YOKATLAS_2026;
+    if (!raw || !Array.isArray(raw.u)) {
+      yokUniversities = [];
+      yokUniMap = new Map();
+      return;
+    }
+    yokMeta = raw.meta || { year: 2026, totalUniversities: raw.u.length, totalPrograms: 0 };
+    yokUniversities = raw.u.map((u) => {
+      const id = String(u[0]);
+      const name = u[1];
+      const city = raw.c[u[2]] || "Belirtilmemiş";
+      const type = raw.t[u[3]] || "Diğer";
+      const programs = u[4].map((p) => {
+        const progName = raw.n[p[0]] || "";
+        const faculty = raw.f[p[1]] || "";
+        const scoreType = raw.s[p[2]] || "—";
+        const level = raw.l[p[3]] || "Lisans";
+        const burs = raw.b[p[4]] || "Ücretsiz";
+        const lang = raw.d[p[5]] || "Türkçe";
+        const ogretim = raw.o[p[6]] || "Örgün Öğretim";
+        const rank = p[7];
+        const minPuan = p[8];
+        const kontenjan = p[9];
+        const code = p[10] || "";
+        return {
+          name: progName,
+          faculty,
+          scoreType,
+          level,
+          burs,
+          lang,
+          ogretim,
+          rank,
+          minPuan,
+          kontenjan,
+          code,
+          searchKey: normalizeTrSearch(`${progName} ${faculty} ${scoreType} ${burs} ${lang} ${ogretim} ${code}`)
+        };
+      });
+      return {
+        id,
+        name,
+        city,
+        type,
+        programs,
+        searchKey: normalizeTrSearch(`${name} ${city} ${type}`)
+      };
+    });
+    yokUniMap = new Map(yokUniversities.map((u) => [u.id, u]));
+  }
+
   function getScoreTypeClass(scoreType) {
     if (scoreType === "SAY") return "score-type-pill score-say";
     if (scoreType === "EA") return "score-type-pill score-ea";
     if (scoreType === "SÖZ") return "score-type-pill score-soz";
-    return "score-type-pill score-dil";
+    if (scoreType === "DİL") return "score-type-pill score-dil";
+    if (scoreType === "TYT") return "score-type-pill score-tyt";
+    return "score-type-pill score-none";
+  }
+
+  function renderEmptyRankingResult(uni, message) {
+    el.resScoreType.textContent = "—";
+    el.resScoreType.className = "score-type-pill score-none";
+    el.resUniName.textContent = uni ? uni.name : "Üniversite seçilmedi";
+    el.resFacultyName.textContent = "";
+    el.resDeptName.textContent = message;
+    el.resRankValue.textContent = "—";
+    el.resRankValue.classList.add("is-unfilled");
+    el.resRankSuffix.hidden = true;
+    el.resCity.textContent = uni ? uni.city : "—";
+    el.resUniType.textContent = uni ? uni.type : "—";
+    el.resLevelType.textContent = "—";
+    el.resBursPill.textContent = "—";
+    el.resMinPuan.textContent = "Taban Puan: —";
+    el.resKontenjan.textContent = "Kontenjan: —";
+    el.resProgramCode.textContent = "Kod: —";
   }
 
   function renderRankingResult() {
-    const uni = UNIVERSITY_CATALOG.find((item) => item.id === el.uniSelect.value) || UNIVERSITY_CATALOG[0];
-    const deptIdx = Number(el.deptSelect.value) || 0;
-    const dept = uni.departments[deptIdx] || uni.departments[0];
+    const uni = yokUniMap.get(el.uniSelect.value);
+    const deptIdx = Number(el.deptSelect.value);
+    const dept = Number.isFinite(deptIdx) ? currentFilteredPrograms[deptIdx] : null;
+
+    if (!uni || !dept) {
+      renderEmptyRankingResult(uni, uni ? "Bu filtrede bölüm bulunamadı" : "Eşleşen üniversite bulunamadı");
+      return;
+    }
 
     el.resScoreType.textContent = dept.scoreType;
     el.resScoreType.className = getScoreTypeClass(dept.scoreType);
     el.resUniName.textContent = uni.name;
+    el.resFacultyName.textContent = dept.faculty || "";
     el.resDeptName.textContent = dept.name;
-    el.resRankValue.textContent = dept.rankText;
+
+    if (dept.rank != null && dept.rank > 0) {
+      el.resRankValue.textContent = dept.rank.toLocaleString("tr-TR");
+      el.resRankValue.classList.remove("is-unfilled");
+      el.resRankSuffix.hidden = false;
+    } else {
+      el.resRankValue.textContent = "Dolmadı / Yeni";
+      el.resRankValue.classList.add("is-unfilled");
+      el.resRankSuffix.hidden = true;
+    }
+
     el.resCity.textContent = uni.city;
     el.resUniType.textContent = uni.type;
+    el.resLevelType.textContent = `${dept.level} • ${dept.ogretim}`;
+    el.resBursPill.textContent = dept.lang && dept.lang !== "Türkçe" ? `${dept.burs} • ${dept.lang}` : dept.burs;
+    el.resMinPuan.textContent = `Taban Puan: ${dept.minPuan != null ? formatTrNumber(dept.minPuan, 2) : "—"}`;
+    el.resKontenjan.textContent = `Kontenjan: ${dept.kontenjan != null ? dept.kontenjan.toLocaleString("tr-TR") : "—"}`;
+    el.resProgramCode.textContent = `Kod: ${dept.code || "—"}`;
   }
 
   function populateDepartments(uniId) {
-    const uni = UNIVERSITY_CATALOG.find((item) => item.id === uniId) || UNIVERSITY_CATALOG[0];
-    el.deptCountBadge.textContent = `${uni.departments.length} Bölüm`;
-    el.deptSelect.innerHTML = uni.departments
-      .map((dept, index) => `<option value="${index}">${dept.name} (${dept.scoreType})</option>`)
+    const uni = yokUniMap.get(uniId);
+    if (!uni) {
+      currentFilteredPrograms = [];
+      el.deptCountBadge.textContent = "0 Bölüm";
+      el.deptSelect.innerHTML = `<option value="" disabled selected>Önce üniversite seçin</option>`;
+      renderEmptyRankingResult(null, "Eşleşen üniversite bulunamadı");
+      return;
+    }
+
+    const totalCount = uni.programs.length;
+    const scoreFilter = state.deptScoreFilter || "ALL";
+    const queryNorm = normalizeTrSearch(el.deptSearch ? el.deptSearch.value : "");
+    const tokens = queryNorm ? queryNorm.split(" ").filter(Boolean) : [];
+
+    const filtered = uni.programs.filter((prog) => {
+      if (scoreFilter !== "ALL" && prog.scoreType !== scoreFilter) return false;
+      if (tokens.length > 0 && !tokens.every((tok) => prog.searchKey.includes(tok))) return false;
+      return true;
+    });
+
+    currentFilteredPrograms = filtered;
+    const isFiltered = scoreFilter !== "ALL" || tokens.length > 0;
+    el.deptCountBadge.textContent = isFiltered ? `${filtered.length} / ${totalCount} Bölüm` : `${totalCount} Bölüm`;
+
+    if (filtered.length === 0) {
+      el.deptSelect.innerHTML = `<option value="" disabled selected>Bu filtrede bölüm bulunamadı (Tümü'ne geçin)</option>`;
+      renderEmptyRankingResult(uni, "Bu filtrede bölüm bulunamadı");
+      return;
+    }
+
+    const nameCounts = new Map();
+    filtered.forEach((p) => nameCounts.set(p.name, (nameCounts.get(p.name) || 0) + 1));
+
+    el.deptSelect.innerHTML = filtered
+      .map((dept, index) => {
+        const dup = (nameCounts.get(dept.name) || 0) > 1;
+        const suffix = dup
+          ? ` — ${dept.faculty || dept.ogretim}${dept.ogretim !== "Örgün Öğretim" ? ` (${dept.ogretim})` : ""}`
+          : "";
+        return `<option value="${index}">${escapeHtml(dept.name + suffix)} [${escapeHtml(dept.scoreType)}]</option>`;
+      })
       .join("");
     el.deptSelect.value = "0";
     renderRankingResult();
   }
 
+  function populateUniversities(preserveId = "") {
+    const queryNorm = normalizeTrSearch(el.uniSearch ? el.uniSearch.value : "");
+    const expandedQuery = UNI_ALIASES[queryNorm] || queryNorm;
+    const tokens = expandedQuery ? expandedQuery.split(" ").filter(Boolean) : [];
+
+    const matched = tokens.length === 0
+      ? yokUniversities
+      : yokUniversities.filter((u) => {
+          if (tokens.every((tok) => u.searchKey.includes(tok))) return true;
+          if (queryNorm !== expandedQuery && u.searchKey.includes(queryNorm)) return true;
+          return false;
+        });
+
+    el.uniCountBadge.textContent =
+      tokens.length > 0
+        ? `${matched.length} / ${yokUniversities.length} Üniversite`
+        : `${yokUniversities.length} Üniversite`;
+
+    if (matched.length === 0) {
+      el.uniSelect.innerHTML = `<option value="" disabled selected>Eşleşen üniversite bulunamadı</option>`;
+      populateDepartments("");
+      return;
+    }
+
+    const groups = new Map();
+    UNI_TYPE_ORDER.forEach((t) => groups.set(t, []));
+    matched.forEach((u) => {
+      if (!groups.has(u.type)) groups.set(u.type, []);
+      groups.get(u.type).push(u);
+    });
+
+    const groupLabels = {
+      "Devlet": "Devlet Üniversiteleri",
+      "Vakıf": "Vakıf Üniversiteleri",
+      "Vakıf MYO": "Vakıf Meslek Yüksekokulları",
+      "KKTC": "KKTC Üniversiteleri",
+      "Yurt Dışı": "Yurt Dışı Üniversiteler"
+    };
+
+    const optgroupsHtml = [];
+    groups.forEach((items, typeKey) => {
+      if (!items.length) return;
+      const options = items
+        .map((u) => `<option value="${escapeHtml(u.id)}">${escapeHtml(u.name)}</option>`)
+        .join("");
+      optgroupsHtml.push(`<optgroup label="${escapeHtml(groupLabels[typeKey] || typeKey)} (${items.length})">${options}</optgroup>`);
+    });
+
+    el.uniSelect.innerHTML = optgroupsHtml.join("");
+
+    const canPreserve = preserveId && matched.some((u) => u.id === preserveId);
+    const defaultUni = matched.find((u) => u.name.startsWith("BOĞAZİÇİ ÜNİVERSİTESİ")) || matched[0];
+    const nextId = canPreserve ? preserveId : defaultUni.id;
+    el.uniSelect.value = nextId;
+    populateDepartments(nextId);
+  }
+
   function initUniversitySelector() {
-    el.uniCountBadge.textContent = `${UNIVERSITY_CATALOG.length} Üniversite`;
-    const devletList = UNIVERSITY_CATALOG.filter((u) => u.type === "Devlet");
-    const vakifList = UNIVERSITY_CATALOG.filter((u) => u.type !== "Devlet");
-    const buildOptions = (items) => items.map((u) => `<option value="${u.id}">${u.name} (${u.city})</option>`).join("");
-    el.uniSelect.innerHTML = `
-      <optgroup label="Devlet Üniversiteleri (${devletList.length})">${buildOptions(devletList)}</optgroup>
-      <optgroup label="Vakıf Üniversiteleri — Burslu (${vakifList.length})">${buildOptions(vakifList)}</optgroup>
-    `;
-    el.uniSelect.value = UNIVERSITY_CATALOG[0].id;
-    populateDepartments(UNIVERSITY_CATALOG[0].id);
+    loadYokAtlasData();
+    if (el.previewUniversiteler && yokMeta.totalUniversities > 0) {
+      el.previewUniversiteler.textContent =
+        `${yokMeta.totalUniversities} Üniversite • ${yokMeta.totalPrograms.toLocaleString("tr-TR")} Program • ÖSYM / YÖK Atlas ${yokMeta.year}`;
+    }
+    populateUniversities("");
   }
 
   /* 5. Motivasyon & 6. Dua */
@@ -1383,7 +1646,21 @@
     el.calcSaveBtn.addEventListener("click", handleSaveCurrentExam);
     el.calcCopyBtn.addEventListener("click", copyCalculatorResults);
 
-    el.uniSelect.addEventListener("change", () => populateDepartments(el.uniSelect.value));
+    el.uniSearch?.addEventListener("input", () => populateUniversities(el.uniSelect.value));
+    el.uniSelect.addEventListener("change", () => {
+      if (el.deptSearch) el.deptSearch.value = "";
+      populateDepartments(el.uniSelect.value);
+    });
+    el.deptScoreFilter?.addEventListener("click", (event) => {
+      const btn = event.target.closest("[data-score-filter]");
+      if (!btn) return;
+      state.deptScoreFilter = btn.dataset.scoreFilter;
+      el.deptScoreFilter.querySelectorAll(".score-filter-btn").forEach((item) => {
+        item.classList.toggle("active", item === btn);
+      });
+      populateDepartments(el.uniSelect.value);
+    });
+    el.deptSearch?.addEventListener("input", () => populateDepartments(el.uniSelect.value));
     el.deptSelect.addEventListener("change", renderRankingResult);
 
     el.motPrev.addEventListener("click", () => { state.motivationOffset -= 1; renderMotivation(); });
