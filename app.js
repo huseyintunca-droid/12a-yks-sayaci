@@ -22,6 +22,7 @@
     deptScoreFilter: "ALL",
     lbQuestionArea: "ALL",
     lbAytField: "ALL",
+    adminFieldFilter: "ALL",
     lastRenderedDayKey: ""
   };
 
@@ -175,13 +176,23 @@
     profileRoleBadge: document.getElementById("profile-role-badge"),
     profileMeta: document.getElementById("profile-meta"),
     logoutBtn: document.getElementById("logout-btn"),
-    adminPanel: document.getElementById("admin-panel"),
+    adminShortcutBar: document.getElementById("admin-shortcut-bar"),
+    openAdminModuleBtn: document.getElementById("open-admin-module-btn"),
+    adminModuleCard: document.getElementById("admin-uyeler-kart"),
+    previewAdminUyeler: document.getElementById("preview-admin-uyeler"),
+    pillAdminUyeler: document.getElementById("pill-admin-uyeler"),
+    adminModNotice: document.getElementById("admin-mod-notice"),
+    adminActiveTeacher: document.getElementById("admin-active-teacher"),
     adminExportAllBtn: document.getElementById("admin-export-all-btn"),
     adminImportInput: document.getElementById("admin-import-input"),
     adminStatUsers: document.getElementById("admin-stat-users"),
     adminStatExams: document.getElementById("admin-stat-exams"),
-    adminStatTyt: document.getElementById("admin-stat-tyt"),
-    adminStatAyt: document.getElementById("admin-stat-ayt"),
+    adminStatQuestions: document.getElementById("admin-stat-questions"),
+    adminStatNets: document.getElementById("admin-stat-nets"),
+    adminMemberSearch: document.getElementById("admin-member-search"),
+    adminMemberSort: document.getElementById("admin-member-sort"),
+    adminFieldFilter: document.getElementById("admin-field-filter"),
+    adminFilteredCount: document.getElementById("admin-filtered-count"),
     adminStudentsList: document.getElementById("admin-students-list"),
     studentPanel: document.getElementById("student-panel"),
     pStatCount: document.getElementById("p-stat-count"),
@@ -463,88 +474,271 @@
   }
 
   let adminOpenStudent = null;
+  let adminConfirmDeleteUser = null;
+
+  function showAdminModNotice(msg) {
+    if (!el.adminModNotice) return;
+    if (!msg) {
+      el.adminModNotice.hidden = true;
+      el.adminModNotice.textContent = "";
+      return;
+    }
+    el.adminModNotice.hidden = false;
+    el.adminModNotice.textContent = msg;
+  }
+
+  function formatIsoTurkishDate(isoStr) {
+    if (!isoStr) return "Belirtilmemiş";
+    const d = new Date(isoStr);
+    if (Number.isNaN(d.getTime())) return "Belirtilmemiş";
+    return d.toLocaleDateString("tr-TR", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+  }
+
+  function formatAdminExamBranchSummary(ex) {
+    if (!ex || !ex.fields) return "";
+    const tytParts = TYT_DETAIL_TESTS.map((t) => {
+      const p = parseTestPair(ex.fields, t.key);
+      return p.attempted ? `${t.short}: ${formatTrNumber(p.net, 2)} (${formatTrNumber(p.d, p.d % 1 ? 2 : 0)}D/${formatTrNumber(p.y, 0)}Y)` : "";
+    }).filter(Boolean);
+    const aytParts = AYT_DETAIL_TESTS.map((t) => {
+      const p = parseTestPair(ex.fields, t.key);
+      return p.attempted && (p.d > 0 || p.y > 0) ? `${t.short}: ${formatTrNumber(p.net, 2)}` : "";
+    }).filter(Boolean);
+    const lines = [];
+    if (tytParts.length) lines.push(`TYT → ${tytParts.join(" • ")}`);
+    if (aytParts.length) lines.push(`AYT → ${aytParts.join(" • ")}`);
+    return lines.join(" | ");
+  }
+
+  function syncAdminModuleVisibility(isAdmin) {
+    if (!el.adminModuleCard) return;
+    if (!isAdmin) {
+      setModuleOpen("admin-uyeler-kart", false, false);
+      el.adminModuleCard.hidden = true;
+      if (el.adminStudentsList) el.adminStudentsList.innerHTML = "";
+      adminOpenStudent = null;
+      adminConfirmDeleteUser = null;
+      showAdminModNotice("");
+      return;
+    }
+    el.adminModuleCard.hidden = false;
+    renderAdminDashboard();
+  }
 
   function renderAdminDashboard() {
-    const users = loadUsers();
-    const students = Object.values(users).filter((u) => u && u.role !== "admin");
-    const allExams = students.flatMap((s) => (Array.isArray(s.exams) ? s.exams : []));
-    const avgTyt = allExams.length ? allExams.reduce((acc, e) => acc + (Number(e.tytNet) || 0), 0) / allExams.length : 0;
-    const avgAyt = allExams.length ? allExams.reduce((acc, e) => acc + (Number(e.aytNet) || 0), 0) / allExams.length : 0;
-
-    el.adminStatUsers.textContent = String(students.length);
-    el.adminStatExams.textContent = String(allExams.length);
-    el.adminStatTyt.textContent = formatTrNumber(avgTyt, 2);
-    el.adminStatAyt.textContent = formatTrNumber(avgAyt, 2);
-
-    if (!students.length) {
-      el.adminStudentsList.innerHTML = `<div class="saved-empty">Bu cihazda henüz kayıtlı öğrenci üyesi yok.</div>`;
+    const active = getActiveUser();
+    if (!active || active.role !== "admin") {
+      syncAdminModuleVisibility(false);
       return;
     }
 
-    el.adminStudentsList.innerHTML = students
-      .map((student) => {
-        const exams = Array.isArray(student.exams) ? student.exams : [];
-        const qlogs = Array.isArray(student.questionLogs) ? student.questionLogs : [];
-        const totalSolved = qlogs.reduce((acc, q) => acc + (Number(q.count) || 0), 0);
-        const bestTyt = exams.length ? Math.max(...exams.map((e) => Number(e.tytNet) || 0)) : 0;
-        const bestAyt = exams.length ? Math.max(...exams.map((e) => Number(e.aytNet) || 0)) : 0;
-        const isOpen = adminOpenStudent === student.username;
+    el.adminModuleCard.hidden = false;
+    if (el.adminActiveTeacher) {
+      el.adminActiveTeacher.textContent =
+        `Aktif Yönetici: ${active.displayLabel || `@${active.username}`} (@${active.username}) • Yalnızca admin hesaplarına açık özel modül`;
+    }
 
-        const qlogRowsHtml = qlogs.length
-          ? qlogs
-              .slice(0, 12)
-              .map(
-                (ql) => `
-                <div class="admin-exam-row">
-                  <span><strong>📝 ${escapeHtml(formatDayKeyTurkish(ql.dateKey))}</strong> • ${escapeHtml(ql.area)}${ql.subject ? ` (${escapeHtml(ql.subject)})` : ""}</span>
-                  <span><strong>${(Number(ql.count) || 0).toLocaleString("tr-TR")} Soru</strong></span>
-                </div>`
-              )
-              .join("")
+    const users = loadUsers();
+    const allStudents = Object.values(users).filter((u) => u && u.role !== "admin");
+    const allExams = allStudents.flatMap((s) => (Array.isArray(s.exams) ? s.exams : []));
+    const allQlogs = allStudents.flatMap((s) => (Array.isArray(s.questionLogs) ? s.questionLogs : []));
+    const totalQuestionsAll = allQlogs.reduce((acc, q) => acc + (Number(q.count) || 0), 0);
+    const avgTyt = allExams.length ? allExams.reduce((acc, e) => acc + (Number(e.tytNet) || 0), 0) / allExams.length : 0;
+    const avgAyt = allExams.length ? allExams.reduce((acc, e) => acc + (Number(e.aytNet) || 0), 0) / allExams.length : 0;
+
+    el.adminStatUsers.textContent = String(allStudents.length);
+    el.adminStatExams.textContent = String(allExams.length);
+    if (el.adminStatQuestions) el.adminStatQuestions.textContent = totalQuestionsAll.toLocaleString("tr-TR");
+    if (el.adminStatNets) el.adminStatNets.textContent = `${formatTrNumber(avgTyt, 1)} / ${formatTrNumber(avgAyt, 1)}`;
+
+    if (el.previewAdminUyeler) {
+      el.previewAdminUyeler.textContent =
+        `${allStudents.length} Kayıtlı Üye • ${allExams.length} Deneme • ${totalQuestionsAll.toLocaleString("tr-TR")} Soru • İncele & Üye Sil`;
+    }
+    if (el.pillAdminUyeler) {
+      el.pillAdminUyeler.textContent = `🛡️ ${allStudents.length} Üye`;
+    }
+
+    const todayKey = getLocalDayKey();
+    const yesterdayKey = getYesterdayDayKey();
+    const searchNorm = normalizeTrSearch(el.adminMemberSearch ? el.adminMemberSearch.value : "");
+    const fieldFilter = state.adminFieldFilter || "ALL";
+    const sortMode = el.adminMemberSort ? el.adminMemberSort.value : "newest";
+
+    const enriched = allStudents.map((student) => {
+      const exams = Array.isArray(student.exams) ? student.exams : [];
+      const qlogs = Array.isArray(student.questionLogs) ? student.questionLogs : [];
+      const totalSolved = qlogs.reduce((acc, q) => acc + (Number(q.count) || 0), 0);
+      const yesterdaySolved = qlogs
+        .filter((q) => q && q.dateKey === yesterdayKey)
+        .reduce((acc, q) => acc + (Number(q.count) || 0), 0);
+      const todaySolved = qlogs
+        .filter((q) => q && q.dateKey === todayKey)
+        .reduce((acc, q) => acc + (Number(q.count) || 0), 0);
+      const bestTyt = exams.length ? Math.max(...exams.map((e) => Number(e.tytNet) || 0)) : 0;
+      const bestAyt = exams.length ? Math.max(...exams.map((e) => Number(e.aytNet) || 0)) : 0;
+      const createdMs = student.createdAt ? (new Date(student.createdAt).getTime() || 0) : 0;
+      return {
+        student,
+        exams,
+        qlogs,
+        totalSolved,
+        yesterdaySolved,
+        todaySolved,
+        bestTyt,
+        bestAyt,
+        createdMs,
+        searchKey: normalizeTrSearch(`${student.username} ${student.field || "SAY"}`)
+      };
+    });
+
+    const filtered = enriched.filter((item) => {
+      if (fieldFilter !== "ALL" && (item.student.field || "SAY") !== fieldFilter) return false;
+      if (searchNorm && !item.searchKey.includes(searchNorm)) return false;
+      return true;
+    });
+
+    filtered.sort((a, b) => {
+      if (sortMode === "az") return a.student.username.localeCompare(b.student.username, "tr");
+      if (sortMode === "questions") return b.totalSolved - a.totalSolved || a.student.username.localeCompare(b.student.username, "tr");
+      if (sortMode === "tyt") return b.bestTyt - a.bestTyt || a.student.username.localeCompare(b.student.username, "tr");
+      if (sortMode === "ayt") return b.bestAyt - a.bestAyt || a.student.username.localeCompare(b.student.username, "tr");
+      if (sortMode === "exams") return b.exams.length - a.exams.length || a.student.username.localeCompare(b.student.username, "tr");
+      return b.createdMs - a.createdMs || a.student.username.localeCompare(b.student.username, "tr");
+    });
+
+    if (el.adminFilteredCount) {
+      el.adminFilteredCount.textContent =
+        filtered.length === allStudents.length
+          ? `${allStudents.length} üye listeleniyor`
+          : `${filtered.length} / ${allStudents.length} üye listeleniyor`;
+    }
+
+    if (!allStudents.length) {
+      el.adminStudentsList.innerHTML = `<div class="saved-empty">Bu cihazda henüz kayıtlı öğrenci üyesi bulunmuyor. Öğrenciler üye olduğunda veya <strong>Öğrenci Verisi Yükle (.json)</strong> ile kayıt aktardığınızda tüm üyeler burada listelenir.</div>`;
+      return;
+    }
+
+    if (!filtered.length) {
+      el.adminStudentsList.innerHTML = `<div class="saved-empty">Arama veya alan filtresine uyan üye bulunamadı.</div>`;
+      return;
+    }
+
+    el.adminStudentsList.innerHTML = filtered
+      .map((item) => {
+        const { student, exams, qlogs, totalSolved, yesterdaySolved, todaySolved, bestTyt, bestAyt } = item;
+        const uname = student.username;
+        const uField = student.field || "SAY";
+        const isOpen = adminOpenStudent === uname;
+        const isConfirmingDelete = adminConfirmDeleteUser === uname;
+        const avatarChar = (uname || "Ü").charAt(0).toUpperCase();
+
+        const confirmBarHtml = isConfirmingDelete
+          ? `<div class="admin-confirm-bar" role="alert">
+              <span>⚠️ <strong>@${escapeHtml(uname)}</strong> üyesi (${exams.length} deneme, ${totalSolved.toLocaleString("tr-TR")} soru kaydı) kalıcı olarak silinsin mi?</span>
+              <div class="admin-confirm-btns">
+                <button type="button" class="admin-confirm-yes" data-admin-confirm-delete="${escapeHtml(uname)}">✓ Evet, Üyeyi Sil</button>
+                <button type="button" class="admin-confirm-no" data-admin-cancel-delete="${escapeHtml(uname)}">Vazgeç</button>
+              </div>
+            </div>`
           : "";
 
-        const examRows = isOpen
-          ? `<div class="admin-student-exams">
-              ${
-                exams.length
-                  ? exams
-                      .map(
-                        (ex) => `
-                        <div class="admin-exam-row">
-                          <span><strong>${escapeHtml(ex.name)}</strong> • ${escapeHtml(ex.dateLabel)}</span>
-                          <span>TYT: ${formatTrNumber(ex.tytNet || 0, 2)} | AYT: ${formatTrNumber(ex.aytNet || 0, 2)}${ex.ydtNet > 0 ? ` | YDT: ${formatTrNumber(ex.ydtNet, 2)}` : ""}</span>
-                        </div>`
-                      )
-                      .join("")
-                  : `<span class="muted-note">Henüz deneme kaydı eklenmemiş.</span>`
-              }
-              ${qlogRowsHtml}
+        const inspectDrawerHtml = isOpen
+          ? `<div class="admin-inspect-drawer">
+              <div class="admin-inspect-section">
+                <span class="admin-inspect-heading">📊 Kayıtlı Deneme Sınavları (${exams.length})</span>
+                <div class="admin-student-exams">
+                  ${
+                    exams.length
+                      ? exams
+                          .map((ex) => {
+                            const branchLine = formatAdminExamBranchSummary(ex);
+                            const sc = ex.scores || {};
+                            const scoreText = ["tyt", "say", "ea", "soz", "dil"]
+                              .filter((k) => sc[k])
+                              .map((k) => `${k.toUpperCase()}: ${formatTrNumber(sc[k], 2)}`)
+                              .join(" • ");
+                            return `
+                            <div class="admin-exam-row">
+                              <div class="admin-exam-main">
+                                <span><strong>${escapeHtml(ex.name || "Deneme")}</strong> • ${escapeHtml(ex.dateLabel || "")}</span>
+                                <span>TYT: <strong>${formatTrNumber(ex.tytNet || 0, 2)}</strong> | AYT: <strong>${formatTrNumber(ex.aytNet || 0, 2)}</strong>${ex.ydtNet > 0 ? ` | YDT: <strong>${formatTrNumber(ex.ydtNet, 2)}</strong>` : ""}${scoreText ? ` • (${escapeHtml(scoreText)})` : ""}</span>
+                                ${branchLine ? `<span class="admin-exam-detail-line">${escapeHtml(branchLine)}</span>` : ""}
+                              </div>
+                              <div class="admin-row-right">
+                                <button type="button" class="saved-delete-btn" data-admin-del-exam="${escapeHtml(uname)}::${escapeHtml(ex.id)}">Denemeyi Sil</button>
+                              </div>
+                            </div>`;
+                          })
+                          .join("")
+                      : `<span class="muted-note">Bu üyenin henüz kayıtlı deneme sınavı yok.</span>`
+                  }
+                </div>
+              </div>
+
+              <div class="admin-inspect-section">
+                <span class="admin-inspect-heading">📝 Soru Çözüm Kayıtları (${qlogs.length} kayıt • Bugün: ${todaySolved.toLocaleString("tr-TR")} • Dün: ${yesterdaySolved.toLocaleString("tr-TR")})</span>
+                <div class="admin-student-exams">
+                  ${
+                    qlogs.length
+                      ? qlogs
+                          .map(
+                            (ql) => `
+                            <div class="admin-exam-row">
+                              <div class="admin-exam-main">
+                                <span><strong>${escapeHtml(formatDayKeyTurkish(ql.dateKey))}</strong> • <span class="${getScoreTypeClass(ql.area || uField)}">${escapeHtml(ql.area || uField)}</span>${ql.subject ? ` • ${escapeHtml(ql.subject)}` : ""}</span>
+                              </div>
+                              <div class="admin-row-right">
+                                <strong>${(Number(ql.count) || 0).toLocaleString("tr-TR")} Soru</strong>
+                                <button type="button" class="saved-delete-btn" data-admin-del-qlog="${escapeHtml(uname)}::${escapeHtml(ql.id)}">Kaydı Sil</button>
+                              </div>
+                            </div>`
+                          )
+                          .join("")
+                      : `<span class="muted-note">Bu üyenin henüz soru çözüm kaydı yok.</span>`
+                  }
+                </div>
+              </div>
             </div>`
           : "";
 
         return `
-        <div class="admin-student-card">
+        <div class="admin-student-card ${isOpen ? "is-expanded" : ""}">
           <div class="admin-student-top">
-            <div>
-              <strong class="admin-student-name">@${escapeHtml(student.username)}</strong>
-              <span class="saved-chip">${escapeHtml(student.field || "SAY")}</span>
+            <div class="admin-user-id">
+              <span class="admin-mini-avatar" aria-hidden="true">${escapeHtml(avatarChar)}</span>
+              <div class="admin-user-meta">
+                <div class="admin-user-title-row">
+                  <strong class="admin-student-name">@${escapeHtml(uname)}</strong>
+                  <span class="${getScoreTypeClass(uField)}">${escapeHtml(uField)}</span>
+                </div>
+                <span class="admin-reg-date">Kayıt: ${escapeHtml(formatIsoTurkishDate(student.createdAt))}</span>
+              </div>
             </div>
             <div class="admin-student-actions">
-              <button type="button" class="mini-action-btn" data-admin-toggle="${escapeHtml(student.username)}">
-                ${isOpen ? "Gizle" : `Detaylar (${exams.length + qlogs.length})`}
+              <button type="button" class="mini-action-btn" data-admin-toggle="${escapeHtml(uname)}">
+                ${isOpen ? "▲ İncelemeyi Kapat" : `🔍 Üyeyi İncele (${exams.length + qlogs.length})`}
               </button>
-              <button type="button" class="saved-delete-btn" data-admin-delete-user="${escapeHtml(student.username)}">
-                Üyeyi Sil
+              <button type="button" class="saved-delete-btn" data-admin-ask-delete="${escapeHtml(uname)}">
+                🗑️ Üyeyi Sil
               </button>
             </div>
           </div>
           <div class="saved-exam-metrics">
             <span class="saved-chip saved-chip-amber">Deneme: ${exams.length}</span>
             <span class="saved-chip saved-chip-amber">Toplam Soru: ${totalSolved.toLocaleString("tr-TR")}</span>
+            ${yesterdaySolved > 0 ? `<span class="saved-chip">Dün: ${yesterdaySolved.toLocaleString("tr-TR")} Soru</span>` : ""}
             <span class="saved-chip">En İyi TYT: ${formatTrNumber(bestTyt, 2)}</span>
             <span class="saved-chip">En İyi AYT: ${formatTrNumber(bestAyt, 2)}</span>
           </div>
-          ${examRows}
+          ${confirmBarHtml}
+          ${inspectDrawerHtml}
         </div>`;
       })
       .join("");
@@ -610,7 +804,9 @@
           importedStudents += 1;
         });
         saveUsers(users);
-        showAuthNotice(`${importedStudents} öğrenci kaydı içe aktarıldı ve liderlik tablosu güncellendi.`);
+        const msg = `${importedStudents} öğrenci kaydı içe aktarıldı ve liderlik tablosu güncellendi.`;
+        showAuthNotice(msg);
+        showAdminModNotice(msg);
         renderAuthUI();
       } catch {
         showAuthNotice("Yedek dosyası okunamadı.");
@@ -672,13 +868,14 @@
     if (!user) {
       el.authLoggedOut.hidden = false;
       el.authLoggedIn.hidden = true;
-      el.adminPanel.hidden = true;
+      if (el.adminShortcutBar) el.adminShortcutBar.hidden = true;
       el.studentPanel.hidden = false;
       el.profileRoleBadge.hidden = true;
       el.heroAuthLabel.textContent = "Öğrenci Girişi / Üye Ol";
       el.pillUyelik.textContent = "Giriş Yap";
       el.pillUyelik.className = "module-pill";
       el.previewUyelik.textContent = "Kullanıcı adıyla üye ol, deneme netlerini ve puanlarını kaydet";
+      syncAdminModuleVisibility(false);
       renderLeaderboards();
       return;
     }
@@ -690,23 +887,24 @@
     const displayHandle = isAdmin ? (user.displayLabel || `@${user.username}`) : `@${user.username}`;
 
     if (isAdmin) {
-      el.adminPanel.hidden = false;
+      if (el.adminShortcutBar) el.adminShortcutBar.hidden = false;
       el.studentPanel.hidden = true;
       el.profileRoleBadge.hidden = false;
       el.profileAvatar.textContent = "🛡️";
       el.profileName.textContent = displayHandle;
       el.profileMeta.textContent = `@${user.username} • Yönetici Öğretmen Hesabı`;
       el.heroAuthLabel.textContent = `🛡️ @${user.username} • Yönetici`;
-      el.pillUyelik.textContent = "Yönetici Paneli";
+      el.pillUyelik.textContent = "Yönetici Aktif";
       el.pillUyelik.className = "module-pill pill-amber";
-      el.previewUyelik.textContent = `${displayHandle} (@${user.username}) • Admin Yönetim Paneli`;
-      renderAdminDashboard();
+      el.previewUyelik.textContent = `${displayHandle} (@${user.username}) • Admin Oturumu Açık`;
+      syncAdminModuleVisibility(true);
       renderLeaderboards();
       return;
     }
 
     const exams = Array.isArray(user.exams) ? user.exams : [];
-    el.adminPanel.hidden = true;
+    if (el.adminShortcutBar) el.adminShortcutBar.hidden = true;
+    syncAdminModuleVisibility(false);
     el.studentPanel.hidden = false;
     el.profileRoleBadge.hidden = true;
     el.heroAuthLabel.textContent = `@${user.username} • Profilim`;
@@ -828,9 +1026,11 @@
     el.loginForm.reset();
     if (user.role === "admin") {
       showAuthNotice(`Yönetici girişi başarılı: ${user.displayLabel || `@${user.username}`}`);
-    } else {
-      showAuthNotice(`Tekrar hoş geldin, @${user.username}!`);
+      renderAuthUI();
+      setModuleOpen("admin-uyeler-kart", true, true);
+      return;
     }
+    showAuthNotice(`Tekrar hoş geldin, @${user.username}!`);
     renderAuthUI();
   }
 
@@ -2321,7 +2521,26 @@
       renderLeaderboards();
     });
 
+    el.openAdminModuleBtn?.addEventListener("click", () => {
+      const active = getActiveUser();
+      if (active && active.role === "admin") {
+        setModuleOpen("admin-uyeler-kart", true, true);
+      }
+    });
+    el.adminMemberSearch?.addEventListener("input", renderAdminDashboard);
+    el.adminMemberSort?.addEventListener("change", renderAdminDashboard);
+    el.adminFieldFilter?.addEventListener("click", (event) => {
+      const btn = event.target.closest("[data-admin-field]");
+      if (!btn) return;
+      state.adminFieldFilter = btn.dataset.adminField;
+      el.adminFieldFilter.querySelectorAll(".score-filter-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      renderAdminDashboard();
+    });
+
     el.adminStudentsList.addEventListener("click", (event) => {
+      const active = getActiveUser();
+      if (!active || active.role !== "admin") return;
+
       const toggleBtn = event.target.closest("[data-admin-toggle]");
       if (toggleBtn) {
         const uname = toggleBtn.dataset.adminToggle;
@@ -2329,15 +2548,60 @@
         renderAdminDashboard();
         return;
       }
-      const delUserBtn = event.target.closest("[data-admin-delete-user]");
-      if (delUserBtn) {
-        const uname = delUserBtn.dataset.adminDeleteUser;
+
+      const askDelBtn = event.target.closest("[data-admin-ask-delete]");
+      if (askDelBtn) {
+        const uname = askDelBtn.dataset.adminAskDelete;
+        adminConfirmDeleteUser = adminConfirmDeleteUser === uname ? null : uname;
+        renderAdminDashboard();
+        return;
+      }
+
+      const cancelDelBtn = event.target.closest("[data-admin-cancel-delete]");
+      if (cancelDelBtn) {
+        adminConfirmDeleteUser = null;
+        renderAdminDashboard();
+        return;
+      }
+
+      const confirmDelBtn = event.target.closest("[data-admin-confirm-delete]");
+      if (confirmDelBtn) {
+        const uname = confirmDelBtn.dataset.adminConfirmDelete;
         const users = loadUsers();
         if (users[uname] && users[uname].role !== "admin") {
           delete users[uname];
           saveUsers(users);
           if (adminOpenStudent === uname) adminOpenStudent = null;
-          showAuthNotice(`@${uname} üyesi ve kayıtları silindi.`);
+          if (adminConfirmDeleteUser === uname) adminConfirmDeleteUser = null;
+          showAdminModNotice(`@${uname} üyesi, deneme netleri ve soru kayıtları silindi.`);
+          renderAdminDashboard();
+          renderLeaderboards();
+        }
+        return;
+      }
+
+      const delExamBtn = event.target.closest("[data-admin-del-exam]");
+      if (delExamBtn) {
+        const [uname, examId] = delExamBtn.dataset.adminDelExam.split("::");
+        const users = loadUsers();
+        if (users[uname] && users[uname].role !== "admin" && Array.isArray(users[uname].exams)) {
+          users[uname].exams = users[uname].exams.filter((e) => e.id !== examId);
+          saveUsers(users);
+          showAdminModNotice(`@${uname} üyesinin seçilen deneme kaydı silindi.`);
+          renderAdminDashboard();
+          renderLeaderboards();
+        }
+        return;
+      }
+
+      const delQlogBtn = event.target.closest("[data-admin-del-qlog]");
+      if (delQlogBtn) {
+        const [uname, qlogId] = delQlogBtn.dataset.adminDelQlog.split("::");
+        const users = loadUsers();
+        if (users[uname] && users[uname].role !== "admin" && Array.isArray(users[uname].questionLogs)) {
+          users[uname].questionLogs = users[uname].questionLogs.filter((q) => q.id !== qlogId);
+          saveUsers(users);
+          showAdminModNotice(`@${uname} üyesinin seçilen soru çözüm kaydı silindi.`);
           renderAdminDashboard();
           renderLeaderboards();
         }

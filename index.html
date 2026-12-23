@@ -305,43 +305,10 @@
                 <button type="button" id="logout-btn" class="btn-ghost">Çıkış Yap</button>
               </div>
 
-              <!-- Admin Öğretmen Yönetim Paneli (Sadece ogretmen1–ogretmen5) -->
-              <div id="admin-panel" class="admin-panel" hidden>
-                <div class="admin-panel-head">
-                  <h3 class="sub-heading">Öğretmen Yönetim Paneli</h3>
-                  <div class="admin-head-actions">
-                    <button type="button" id="admin-export-all-btn" class="mini-action-btn">⬇ Tüm Sınıf Verilerini İndir (.json)</button>
-                    <label class="mini-action-btn file-label">
-                      ⬆ Öğrenci Verisi Yükle (.json)
-                      <input type="file" id="admin-import-input" accept="application/json,.json" hidden />
-                    </label>
-                  </div>
-                </div>
-
-                <div class="profile-stats-grid">
-                  <div class="p-stat-card">
-                    <span>Kayıtlı Öğrenci</span>
-                    <strong id="admin-stat-users">0</strong>
-                  </div>
-                  <div class="p-stat-card">
-                    <span>Toplam Deneme</span>
-                    <strong id="admin-stat-exams">0</strong>
-                  </div>
-                  <div class="p-stat-card">
-                    <span>Ort. TYT Net</span>
-                    <strong id="admin-stat-tyt">0,00</strong>
-                  </div>
-                  <div class="p-stat-card">
-                    <span>Ort. AYT Net</span>
-                    <strong id="admin-stat-ayt">0,00</strong>
-                  </div>
-                </div>
-
-                <div id="admin-students-list" class="admin-students-list"></div>
-
-                <p class="storage-note">
-                  Bu cihaz tabanlı sürümde (<code>localStorage</code>) yalnızca bu tarayıcıda oluşturulan öğrenci kayıtları görünür. Tüm cihazlardan ortak sınıf takibi için ileride Supabase bulut veritabanı bağlanabilir.
-                </p>
+              <!-- Admin Hızlı Geçiş Çubuğu (Sadece ogretmen1–ogretmen5) -->
+              <div id="admin-shortcut-bar" class="admin-shortcut-bar" hidden>
+                <span>🛡️ Yönetici oturumu aktif. Üyeleri detaylı incelemek ve yönetmek için aşağıdaki <strong>Admin Üye Yönetim Modülü</strong> açıldı.</span>
+                <button type="button" id="open-admin-module-btn" class="btn-amber btn-sm">🛡️ Üye Yönetim Modülüne Git</button>
               </div>
 
               <!-- Öğrenci Kişisel Deneme Bölümü -->
@@ -387,6 +354,110 @@
                 </p>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SADECE ADMİNLERE ÖZEL: Admin Üye İnceleme & Yönetim Modülü -->
+      <section id="admin-uyeler-kart" class="module-box admin-only-module" data-module="admin-uyeler" hidden>
+        <button
+          type="button"
+          class="module-trigger"
+          aria-expanded="false"
+          aria-controls="body-admin-uyeler"
+        >
+          <span class="module-icon icon-amber" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="M9 12l2 2 4-4" />
+            </svg>
+          </span>
+          <span class="module-heading-wrap">
+            <span class="module-title">Admin Üye İnceleme & Yönetim Modülü</span>
+            <span id="preview-admin-uyeler" class="module-preview">Sadece Admin Erişimi • Kayıtlı Üyeleri İncele ve Yönet</span>
+          </span>
+          <span id="pill-admin-uyeler" class="module-pill pill-amber">🛡️ Sadece Admin</span>
+          <span class="module-chevron" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </span>
+        </button>
+
+        <div id="body-admin-uyeler" class="module-body">
+          <div class="module-inner">
+            <div id="admin-mod-notice" class="notice-banner" hidden></div>
+
+            <div class="admin-panel-head">
+              <div>
+                <h3 class="sub-heading">🛡️ Kayıtlı Üyeler &amp; Detaylı İnceleme</h3>
+                <span id="admin-active-teacher" class="muted-note">Yönetici oturumu</span>
+              </div>
+              <div class="admin-head-actions">
+                <button type="button" id="admin-export-all-btn" class="mini-action-btn">⬇ Tüm Sınıf Verilerini İndir (.json)</button>
+                <label class="mini-action-btn file-label">
+                  ⬆ Öğrenci Verisi Yükle (.json)
+                  <input type="file" id="admin-import-input" accept="application/json,.json" hidden />
+                </label>
+              </div>
+            </div>
+
+            <div class="profile-stats-grid">
+              <div class="p-stat-card">
+                <span>Kayıtlı Üye</span>
+                <strong id="admin-stat-users">0</strong>
+              </div>
+              <div class="p-stat-card">
+                <span>Toplam Deneme</span>
+                <strong id="admin-stat-exams">0</strong>
+              </div>
+              <div class="p-stat-card">
+                <span>Çözülen Soru</span>
+                <strong id="admin-stat-questions">0</strong>
+              </div>
+              <div class="p-stat-card">
+                <span>Ort. TYT / AYT</span>
+                <strong id="admin-stat-nets">0,0 / 0,0</strong>
+              </div>
+            </div>
+
+            <!-- Üye Arama, Alan Filtresi ve Sıralama Çubuğu -->
+            <div class="inner-panel admin-toolbar">
+              <div class="admin-toolbar-top">
+                <input
+                  type="search"
+                  id="admin-member-search"
+                  class="glass-input admin-search-input"
+                  placeholder="Üye ara (@kullanıcıadı veya alan)..."
+                  aria-label="Kayıtlı üyelerde ara"
+                  autocomplete="off"
+                />
+                <select id="admin-member-sort" class="glass-select admin-sort-select" aria-label="Üye sıralama ölçütü">
+                  <option value="newest">Sırala: Yeni Kayıt</option>
+                  <option value="az">Sırala: Kullanıcı Adı (A → Z)</option>
+                  <option value="questions">Sırala: En Çok Soru Çözen</option>
+                  <option value="tyt">Sırala: En Yüksek TYT Net</option>
+                  <option value="ayt">Sırala: En Yüksek AYT Net</option>
+                  <option value="exams">Sırala: Deneme Sayısı</option>
+                </select>
+              </div>
+              <div class="admin-toolbar-bottom">
+                <div id="admin-field-filter" class="score-filter-bar lb-filter-bar" role="group" aria-label="Üyeleri alana göre filtrele">
+                  <button type="button" class="score-filter-btn active" data-admin-field="ALL">Tümü</button>
+                  <button type="button" class="score-filter-btn" data-admin-field="SAY">SAY</button>
+                  <button type="button" class="score-filter-btn" data-admin-field="EA">EA</button>
+                  <button type="button" class="score-filter-btn" data-admin-field="SÖZ">SÖZ</button>
+                  <button type="button" class="score-filter-btn" data-admin-field="DİL">DİL</button>
+                </div>
+                <span id="admin-filtered-count" class="muted-note">0 üye listeleniyor</span>
+              </div>
+            </div>
+
+            <div id="admin-students-list" class="admin-students-list"></div>
+
+            <p class="storage-note">
+              Bu modül <strong>yalnızca admin öğretmen hesaplarına (<code>ogretmen1</code>–<code>ogretmen5</code>)</strong> açıktır; öğrenci ve ziyaretçilere gizlidir. Üyeyi sildiğinizde hesap, deneme netleri ve soru çözüm kayıtları bu cihazdan kalıcı olarak kaldırılır.
+            </p>
           </div>
         </div>
       </section>

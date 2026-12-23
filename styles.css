@@ -1199,6 +1199,52 @@ select:focus-visible {
   margin-top: 12px;
 }
 
+.admin-shortcut-bar {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: rgba(247, 164, 0, 0.12);
+  border: 1px solid rgba(247, 164, 0, 0.42);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  color: #FFE1A6;
+}
+
+.admin-only-module {
+  border-color: rgba(247, 164, 0, 0.42);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.34), inset 0 0 0 1px rgba(247, 164, 0, 0.12);
+}
+
+.admin-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-toolbar-top {
+  display: grid;
+  grid-template-columns: 1.5fr minmax(180px, 1fr);
+  gap: 10px;
+}
+
+.admin-search-input,
+.admin-sort-select {
+  height: 36px;
+  font-size: 0.82rem;
+}
+
+.admin-toolbar-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 .admin-panel-head {
   display: flex;
   align-items: center;
@@ -1210,8 +1256,8 @@ select:focus-visible {
 .admin-students-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  max-height: 320px;
+  gap: 10px;
+  max-height: 520px;
   overflow-y: auto;
   padding-right: 4px;
 }
@@ -1220,11 +1266,17 @@ select:focus-visible {
   background: var(--glass-inner);
   border: 1px solid rgba(79, 126, 255, 0.28);
   border-left: 3px solid var(--accent-blue);
-  border-radius: 11px;
-  padding: 11px 12px;
+  border-radius: 12px;
+  padding: 12px 13px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 9px;
+}
+
+.admin-student-card.is-expanded {
+  border-color: rgba(247, 164, 0, 0.48);
+  border-left-color: var(--accent-amber);
+  background: rgba(8, 13, 44, 0.82);
 }
 
 .admin-student-top {
@@ -1235,11 +1287,52 @@ select:focus-visible {
   flex-wrap: wrap;
 }
 
+.admin-user-id {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.admin-mini-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: rgba(79, 126, 255, 0.25);
+  border: 1px solid rgba(79, 126, 255, 0.45);
+  color: #DBEAFE;
+  font-family: var(--font-heading);
+  font-size: 0.86rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.admin-user-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.admin-user-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
 .admin-student-name {
   font-family: var(--font-heading);
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   font-weight: 700;
   color: #FFFFFF;
+}
+
+.admin-reg-date {
+  font-size: 0.69rem;
+  color: var(--text-muted);
 }
 
 .admin-student-actions {
@@ -1248,9 +1341,76 @@ select:focus-visible {
   flex-wrap: wrap;
 }
 
+.admin-confirm-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: rgba(239, 68, 68, 0.16);
+  border: 1px solid rgba(248, 113, 113, 0.48);
+  font-size: 0.76rem;
+  color: #FECACA;
+}
+
+.admin-confirm-btns {
+  display: inline-flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.admin-confirm-yes {
+  border: 1px solid rgba(248, 113, 113, 0.75);
+  background: #DC2626;
+  color: #FFFFFF;
+  border-radius: 7px;
+  padding: 5px 11px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.admin-confirm-yes:hover {
+  background: #EF4444;
+}
+
+.admin-confirm-no {
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.09);
+  color: #FFFFFF;
+  border-radius: 7px;
+  padding: 5px 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-inspect-drawer {
+  margin-top: 2px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.11);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-inspect-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.admin-inspect-heading {
+  font-family: var(--font-heading);
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #FFE1A6;
+  letter-spacing: 0.02em;
+}
+
 .admin-student-exams {
-  padding-top: 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.09);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -1258,15 +1418,37 @@ select:focus-visible {
 
 .admin-exam-row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
   flex-wrap: wrap;
-  padding: 6px 8px;
+  padding: 8px 10px;
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
   font-size: 0.74rem;
   color: var(--text-secondary);
+}
+
+.admin-exam-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.admin-exam-detail-line {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.admin-row-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .admin-exam-row strong {
@@ -2642,6 +2824,7 @@ select:focus-visible {
   .form-grid-2,
   .form-grid-3,
   .qlog-grid,
+  .admin-toolbar-top,
   .obp-grid,
   .ayt-stack,
   .score-cards-grid {
