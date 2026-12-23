@@ -20,12 +20,26 @@
     erasmusTab: "kentler",
     authTab: "register",
     deptScoreFilter: "ALL",
+    lbQuestionArea: "ALL",
+    lbAytField: "ALL",
     lastRenderedDayKey: ""
   };
 
   /* Yardımcı Tarih ve Format Fonksiyonları */
   function getLocalDayKey(date = new Date()) {
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  }
+
+  function getYesterdayDayKey(now = new Date()) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 12, 0, 0);
+    return getLocalDayKey(d);
+  }
+
+  function formatDayKeyTurkish(dayKey) {
+    if (!dayKey || !/^\d{4}-\d{2}-\d{2}$/.test(dayKey)) return dayKey || "—";
+    const [y, m, d] = dayKey.split("-").map(Number);
+    const dt = new Date(y, m - 1, d, 12, 0, 0);
+    return dt.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
   }
 
   function getLocalDayIndex(offset = 0) {
@@ -163,6 +177,7 @@
     logoutBtn: document.getElementById("logout-btn"),
     adminPanel: document.getElementById("admin-panel"),
     adminExportAllBtn: document.getElementById("admin-export-all-btn"),
+    adminImportInput: document.getElementById("admin-import-input"),
     adminStatUsers: document.getElementById("admin-stat-users"),
     adminStatExams: document.getElementById("admin-stat-exams"),
     adminStatTyt: document.getElementById("admin-stat-tyt"),
@@ -173,10 +188,38 @@
     pStatTyt: document.getElementById("p-stat-tyt"),
     pStatAyt: document.getElementById("p-stat-ayt"),
     pStatLastScore: document.getElementById("p-stat-last-score"),
+    jumpToQlogBtn: document.getElementById("jump-to-qlog-btn"),
     jumpToCalcBtn: document.getElementById("jump-to-calc-btn"),
     savedExamsList: document.getElementById("saved-exams-list"),
     exportBackupBtn: document.getElementById("export-backup-btn"),
     importBackupInput: document.getElementById("import-backup-input"),
+
+    // Modül 2B: Soru Çözüm & Net Liderlik Tablosu
+    previewLiderlik: document.getElementById("preview-liderlik"),
+    pillLiderlik: document.getElementById("pill-liderlik"),
+    qlogUserPill: document.getElementById("qlog-user-pill"),
+    qlogGuestCta: document.getElementById("qlog-guest-cta"),
+    qlogLoginJumpBtn: document.getElementById("qlog-login-jump-btn"),
+    qlogAdminNote: document.getElementById("qlog-admin-note"),
+    qlogStudentArea: document.getElementById("qlog-student-area"),
+    qlogForm: document.getElementById("qlog-form"),
+    qlogDate: document.getElementById("qlog-date"),
+    qlogArea: document.getElementById("qlog-area"),
+    qlogSubject: document.getElementById("qlog-subject"),
+    qlogCount: document.getElementById("qlog-count"),
+    qlogTodaySummary: document.getElementById("qlog-today-summary"),
+    qlogFeedback: document.getElementById("qlog-feedback"),
+    qlogMyRecent: document.getElementById("qlog-my-recent"),
+    lbQAreaFilter: document.getElementById("lb-q-area-filter"),
+    lbYesterdayDate: document.getElementById("lb-yesterday-date"),
+    lbYesterdayTable: document.getElementById("lb-yesterday-table"),
+    lbAlltimeBadge: document.getElementById("lb-alltime-badge"),
+    lbAlltimeTable: document.getElementById("lb-alltime-table"),
+    lbJumpCalcBtn: document.getElementById("lb-jump-calc-btn"),
+    lbTytCountBadge: document.getElementById("lb-tyt-count-badge"),
+    lbTytNetTable: document.getElementById("lb-tyt-net-table"),
+    lbAytFieldFilter: document.getElementById("lb-ayt-field-filter"),
+    lbAytNetTable: document.getElementById("lb-ayt-net-table"),
 
     // Modül 3: Puan Hesaplama
     calcForm: document.getElementById("calc-form"),
@@ -374,6 +417,7 @@
       renderMotivation();
       renderDua();
       if (state.erasmusTab === "kentler") renderErasmus();
+      renderLeaderboards();
     }
     state.lastRenderedDayKey = currentDayKey;
   }
@@ -440,9 +484,24 @@
     el.adminStudentsList.innerHTML = students
       .map((student) => {
         const exams = Array.isArray(student.exams) ? student.exams : [];
+        const qlogs = Array.isArray(student.questionLogs) ? student.questionLogs : [];
+        const totalSolved = qlogs.reduce((acc, q) => acc + (Number(q.count) || 0), 0);
         const bestTyt = exams.length ? Math.max(...exams.map((e) => Number(e.tytNet) || 0)) : 0;
         const bestAyt = exams.length ? Math.max(...exams.map((e) => Number(e.aytNet) || 0)) : 0;
         const isOpen = adminOpenStudent === student.username;
+
+        const qlogRowsHtml = qlogs.length
+          ? qlogs
+              .slice(0, 12)
+              .map(
+                (ql) => `
+                <div class="admin-exam-row">
+                  <span><strong>📝 ${escapeHtml(formatDayKeyTurkish(ql.dateKey))}</strong> • ${escapeHtml(ql.area)}${ql.subject ? ` (${escapeHtml(ql.subject)})` : ""}</span>
+                  <span><strong>${(Number(ql.count) || 0).toLocaleString("tr-TR")} Soru</strong></span>
+                </div>`
+              )
+              .join("")
+          : "";
 
         const examRows = isOpen
           ? `<div class="admin-student-exams">
@@ -459,6 +518,7 @@
                       .join("")
                   : `<span class="muted-note">Henüz deneme kaydı eklenmemiş.</span>`
               }
+              ${qlogRowsHtml}
             </div>`
           : "";
 
@@ -471,7 +531,7 @@
             </div>
             <div class="admin-student-actions">
               <button type="button" class="mini-action-btn" data-admin-toggle="${escapeHtml(student.username)}">
-                ${isOpen ? "Gizle" : `Detaylar (${exams.length})`}
+                ${isOpen ? "Gizle" : `Detaylar (${exams.length + qlogs.length})`}
               </button>
               <button type="button" class="saved-delete-btn" data-admin-delete-user="${escapeHtml(student.username)}">
                 Üyeyi Sil
@@ -480,6 +540,7 @@
           </div>
           <div class="saved-exam-metrics">
             <span class="saved-chip saved-chip-amber">Deneme: ${exams.length}</span>
+            <span class="saved-chip saved-chip-amber">Toplam Soru: ${totalSolved.toLocaleString("tr-TR")}</span>
             <span class="saved-chip">En İyi TYT: ${formatTrNumber(bestTyt, 2)}</span>
             <span class="saved-chip">En İyi AYT: ${formatTrNumber(bestAyt, 2)}</span>
           </div>
@@ -496,7 +557,8 @@
       username: s.username,
       field: s.field,
       createdAt: s.createdAt,
-      exams: Array.isArray(s.exams) ? s.exams : []
+      exams: Array.isArray(s.exams) ? s.exams : [],
+      questionLogs: Array.isArray(s.questionLogs) ? s.questionLogs : []
     }));
     const blob = new Blob([JSON.stringify(safeExport, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -505,6 +567,57 @@
     a.download = "cml-yks-tum-ogrenciler.json";
     a.click();
     URL.revokeObjectURL(url);
+  }
+
+  function importAdminStudentsBackup(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || "null"));
+        const list = Array.isArray(parsed) ? parsed : parsed && parsed.username ? [parsed] : null;
+        if (!list || !list.length) {
+          showAuthNotice("Geçersiz öğrenci/sınıf yedek dosyası.");
+          return;
+        }
+        const users = loadUsers();
+        let importedStudents = 0;
+        list.forEach((item) => {
+          if (!item || !item.username) return;
+          const uname = String(item.username).trim().toLowerCase().replace(/\s+/g, "");
+          if (!uname || (users[uname] && users[uname].role === "admin")) return;
+          const existing = users[uname] || {
+            username: uname,
+            role: "student",
+            field: item.field || "SAY",
+            passwordHash: item.passwordHash || simpleHash("1234"),
+            createdAt: item.createdAt || new Date().toISOString(),
+            exams: [],
+            questionLogs: []
+          };
+          const examMap = new Map((existing.exams || []).map((e) => [e.id, e]));
+          (Array.isArray(item.exams) ? item.exams : []).forEach((e) => {
+            if (e && e.id) examMap.set(e.id, e);
+          });
+          const qlogMap = new Map((existing.questionLogs || []).map((q) => [q.id, q]));
+          (Array.isArray(item.questionLogs) ? item.questionLogs : []).forEach((q) => {
+            if (q && q.id) qlogMap.set(q.id, q);
+          });
+          existing.exams = Array.from(examMap.values());
+          existing.questionLogs = Array.from(qlogMap.values());
+          users[uname] = existing;
+          importedStudents += 1;
+        });
+        saveUsers(users);
+        showAuthNotice(`${importedStudents} öğrenci kaydı içe aktarıldı ve liderlik tablosu güncellendi.`);
+        renderAuthUI();
+      } catch {
+        showAuthNotice("Yedek dosyası okunamadı.");
+      }
+    };
+    reader.readAsText(file);
+    event.target.value = "";
   }
 
   function getActiveUsername() {
@@ -516,6 +629,7 @@
   }
 
   function setActiveUsername(username) {
+    if (el.qlogArea) delete el.qlogArea.dataset.userTouched;
     try {
       if (username) localStorage.setItem(SESSION_STORAGE_KEY, username);
       else localStorage.removeItem(SESSION_STORAGE_KEY);
@@ -565,6 +679,7 @@
       el.pillUyelik.textContent = "Giriş Yap";
       el.pillUyelik.className = "module-pill";
       el.previewUyelik.textContent = "Kullanıcı adıyla üye ol, deneme netlerini ve puanlarını kaydet";
+      renderLeaderboards();
       return;
     }
 
@@ -586,6 +701,7 @@
       el.pillUyelik.className = "module-pill pill-amber";
       el.previewUyelik.textContent = `${displayHandle} (@${user.username}) • Admin Yönetim Paneli`;
       renderAdminDashboard();
+      renderLeaderboards();
       return;
     }
 
@@ -622,6 +738,7 @@
 
     if (!exams.length) {
       el.savedExamsList.innerHTML = `<div class="saved-empty">Henüz kayıtlı deneme yok. Puan Hesaplama kutusundan netlerini girip <strong>Netleri Hesabıma Kaydet</strong> düğmesine bas.</div>`;
+      renderLeaderboards();
       return;
     }
 
@@ -657,6 +774,7 @@
         </div>`;
       })
       .join("");
+    renderLeaderboards();
   }
 
   function handleRegister(event) {
@@ -684,7 +802,8 @@
       field,
       passwordHash: simpleHash(password),
       createdAt: new Date().toISOString(),
-      exams: []
+      exams: [],
+      questionLogs: []
     };
     saveUsers(users);
     setActiveUsername(username);
@@ -740,16 +859,19 @@
     reader.onload = () => {
       try {
         const parsed = JSON.parse(String(reader.result || "{}"));
-        if (!parsed.username || !Array.isArray(parsed.exams)) {
+        if (!parsed.username || (!Array.isArray(parsed.exams) && !Array.isArray(parsed.questionLogs))) {
           showAuthNotice("Geçersiz yedek dosyası.");
           return;
         }
         const users = loadUsers();
         const activeUser = getActiveUser();
         if (activeUser) {
-          users[activeUser.username].exams = parsed.exams;
+          if (Array.isArray(parsed.exams)) users[activeUser.username].exams = parsed.exams;
+          if (Array.isArray(parsed.questionLogs)) users[activeUser.username].questionLogs = parsed.questionLogs;
           saveUsers(users);
-          showAuthNotice(`${parsed.exams.length} deneme yedeği hesabına aktarıldı.`);
+          const exLen = Array.isArray(parsed.exams) ? parsed.exams.length : 0;
+          const qlLen = Array.isArray(parsed.questionLogs) ? parsed.questionLogs.length : 0;
+          showAuthNotice(`${exLen} deneme ve ${qlLen} soru çözüm kaydı hesabına aktarıldı.`);
           renderAuthUI();
         }
       } catch {
@@ -758,6 +880,567 @@
     };
     reader.readAsText(file);
     event.target.value = "";
+  }
+
+  /* 2B. Soru Çözüm & Detaylı TYT-AYT Net Liderlik Tablosu */
+  const AYT_DETAIL_TESTS = [
+    { key: "aytMat", short: "Mat", max: 40 },
+    { key: "fiz", short: "Fiz", max: 14 },
+    { key: "kim", short: "Kim", max: 13 },
+    { key: "bio", short: "Biy", max: 13 },
+    { key: "edb", short: "Edb", max: 24 },
+    { key: "tar1", short: "Tar-1", max: 10 },
+    { key: "cog1", short: "Coğ-1", max: 6 },
+    { key: "tar2", short: "Tar-2", max: 11 },
+    { key: "cog2", short: "Coğ-2", max: 11 },
+    { key: "fel", short: "Fel", max: 12 },
+    { key: "din", short: "Din", max: 6 }
+  ];
+
+  const TYT_DETAIL_TESTS = [
+    { key: "tr", short: "Türkçe", max: 40 },
+    { key: "sos", short: "Sosyal", max: 20 },
+    { key: "mat", short: "Matematik", max: 40 },
+    { key: "fen", short: "Fen", max: 20 }
+  ];
+
+  function showQlogFeedback(msg) {
+    if (!el.qlogFeedback) return;
+    el.qlogFeedback.hidden = false;
+    el.qlogFeedback.textContent = msg;
+    window.setTimeout(() => {
+      el.qlogFeedback.hidden = true;
+    }, 3400);
+  }
+
+  function syncQlogQuickDateChips() {
+    if (!el.qlogDate) return;
+    const todayKey = getLocalDayKey();
+    const yesterdayKey = getYesterdayDayKey();
+    const val = el.qlogDate.value;
+    document.querySelectorAll("[data-qlog-day]").forEach((btn) => {
+      const targetKey = btn.dataset.qlogDay === "yesterday" ? yesterdayKey : todayKey;
+      btn.classList.toggle("active", val === targetKey);
+    });
+  }
+
+  function handleAddQuestionLog(event) {
+    event.preventDefault();
+    const user = getActiveUser();
+    if (!user || user.role === "admin") {
+      showAuthNotice("Soru çözümü kaydetmek için öğrenci hesabıyla giriş yapın.");
+      setModuleOpen("uyelik-kart", true, true);
+      return;
+    }
+
+    const dateKey = (el.qlogDate.value || "").trim() || getLocalDayKey();
+    const area = el.qlogArea.value || user.field || "SAY";
+    const subject = (el.qlogSubject.value || "").trim();
+    const count = Math.round(Number(el.qlogCount.value));
+
+    if (!Number.isFinite(count) || count < 1 || count > 5000) {
+      showQlogFeedback("Lütfen 1 ile 5.000 arasında geçerli bir soru sayısı girin.");
+      return;
+    }
+
+    const users = loadUsers();
+    const record = users[user.username];
+    if (!record) return;
+    if (!Array.isArray(record.questionLogs)) record.questionLogs = [];
+
+    record.questionLogs.unshift({
+      id: `ql_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      dateKey,
+      area,
+      subject,
+      count,
+      createdAt: new Date().toISOString()
+    });
+
+    saveUsers(users);
+    el.qlogCount.value = "";
+    el.qlogSubject.value = "";
+    renderLeaderboards();
+    const isYesterday = dateKey === getYesterdayDayKey();
+    showQlogFeedback(
+      `${count.toLocaleString("tr-TR")} soru (${area}${subject ? ` • ${subject}` : ""}) kaydedildi ✓ ${
+        isYesterday ? "Dün ve Tüm Zamanlar tabloları güncellendi." : "Tüm Zamanlar tablosuna eklendi."
+      }`
+    );
+  }
+
+  function deleteQuestionLog(logId) {
+    const user = getActiveUser();
+    if (!user || user.role === "admin") return;
+    const users = loadUsers();
+    const record = users[user.username];
+    if (!record || !Array.isArray(record.questionLogs)) return;
+    record.questionLogs = record.questionLogs.filter((q) => q.id !== logId);
+    saveUsers(users);
+    renderLeaderboards();
+  }
+
+  function renderRankBadge(rankNum) {
+    if (rankNum === 1) return `<span class="lb-rank-badge lb-rank-1">🥇 1</span>`;
+    if (rankNum === 2) return `<span class="lb-rank-badge lb-rank-2">🥈 2</span>`;
+    if (rankNum === 3) return `<span class="lb-rank-badge lb-rank-3">🥉 3</span>`;
+    return `<span class="lb-rank-badge">#${rankNum}</span>`;
+  }
+
+  function parseTestPair(fields, key) {
+    if (!fields || !Array.isArray(fields[key])) {
+      return { d: 0, y: 0, net: 0, attempted: false };
+    }
+    const rawD = String(fields[key][0] ?? "").trim();
+    const rawY = String(fields[key][1] ?? "").trim();
+    const attempted = rawD !== "" || rawY !== "";
+    const d = rawD === "" ? 0 : (parseFloat(rawD.replace(",", ".")) || 0);
+    const y = rawY === "" ? 0 : (parseFloat(rawY.replace(",", ".")) || 0);
+    return { d, y, net: d - y / 4, attempted };
+  }
+
+  function buildQuestionRankingRows(students, filterFn, areaFilter, activeUsername) {
+    const entries = [];
+    students.forEach((student) => {
+      const logs = (Array.isArray(student.questionLogs) ? student.questionLogs : []).filter((q) => {
+        if (!q || !(Number(q.count) > 0)) return false;
+        if (!filterFn(q)) return false;
+        if (areaFilter !== "ALL" && q.area !== areaFilter) return false;
+        return true;
+      });
+      if (!logs.length) return;
+
+      const totalQuestions = logs.reduce((sum, q) => sum + (Number(q.count) || 0), 0);
+      const areaTotals = new Map();
+      const subjects = [];
+      const uniqueDays = new Set();
+
+      logs.forEach((q) => {
+        const a = q.area || student.field || "SAY";
+        areaTotals.set(a, (areaTotals.get(a) || 0) + (Number(q.count) || 0));
+        if (q.dateKey) uniqueDays.add(q.dateKey);
+        if (q.subject) {
+          const sClean = q.subject.trim();
+          if (sClean && !subjects.includes(sClean)) subjects.push(sClean);
+        }
+      });
+
+      const sortedAreas = Array.from(areaTotals.entries()).sort((a, b) => b[1] - a[1]);
+      entries.push({
+        username: student.username,
+        studentField: student.field || "SAY",
+        totalQuestions,
+        sortedAreas,
+        subjects: subjects.slice(0, 4),
+        logCount: logs.length,
+        dayCount: uniqueDays.size,
+        isMe: activeUsername === student.username
+      });
+    });
+
+    entries.sort((a, b) => b.totalQuestions - a.totalQuestions || b.dayCount - a.dayCount || a.username.localeCompare(b.username, "tr"));
+    return entries;
+  }
+
+  function renderQuestionTableHtml(entries, emptyHtml, mode) {
+    if (!entries.length) {
+      return `<div class="lb-empty">${emptyHtml}</div>`;
+    }
+    const rowsHtml = entries
+      .map((item, idx) => {
+        const rank = idx + 1;
+        const areaPills = item.sortedAreas
+          .map(
+            ([areaName, cnt]) =>
+              `<span class="${getScoreTypeClass(areaName)}">${escapeHtml(areaName)}: ${cnt.toLocaleString("tr-TR")}</span>`
+          )
+          .join("");
+        const subjLine = item.subjects.length
+          ? `<span class="lb-subject-note">${escapeHtml(item.subjects.join(" • "))}</span>`
+          : "";
+        const subCountLabel =
+          mode === "yesterday"
+            ? `${item.logCount} kayıt`
+            : `${item.dayCount} aktif gün • ${item.logCount} kayıt`;
+
+        return `
+        <tr class="${item.isMe ? "is-me" : ""}">
+          <td class="is-center">${renderRankBadge(rank)}</td>
+          <td>
+            <div class="lb-nick-cell">
+              <span class="lb-nick-row">
+                <span class="lb-nick">@${escapeHtml(item.username)}</span>
+                ${item.isMe ? `<span class="lb-me-tag">Sen</span>` : ""}
+              </span>
+              <span class="lb-submeta">Hedef Alan: ${escapeHtml(item.studentField)}</span>
+            </div>
+          </td>
+          <td>
+            <div class="lb-area-chips">${areaPills}</div>
+            ${subjLine}
+          </td>
+          <td class="is-num">
+            <span class="lb-total-val">${item.totalQuestions.toLocaleString("tr-TR")} Soru</span>
+            <span class="lb-total-sub">${subCountLabel}</span>
+          </td>
+        </tr>`;
+      })
+      .join("");
+
+    return `
+      <table class="lb-table">
+        <thead>
+          <tr>
+            <th class="is-center">Sıra</th>
+            <th>Öğrenci (Nick)</th>
+            <th>Çözülen Alan &amp; Ders</th>
+            <th class="is-num">Toplam Soru</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>`;
+  }
+
+  function renderTytNetLeaderboard(students, activeUsername) {
+    const entries = [];
+    students.forEach((student) => {
+      const exams = Array.isArray(student.exams) ? student.exams : [];
+      let best = null;
+      exams.forEach((ex) => {
+        if (!ex) return;
+        const tytNet = Number(ex.tytNet) || 0;
+        const details = {};
+        let anyAttempted = false;
+        TYT_DETAIL_TESTS.forEach((t) => {
+          const parsed = parseTestPair(ex.fields, t.key);
+          details[t.key] = parsed;
+          if (parsed.attempted) anyAttempted = true;
+        });
+        if (tytNet <= 0 && !anyAttempted) return;
+        const tytScore = ex.scores && Number.isFinite(Number(ex.scores.tyt)) ? Number(ex.scores.tyt) : 0;
+        if (!best || tytNet > best.tytNet || (tytNet === best.tytNet && tytScore > best.tytScore)) {
+          best = {
+            username: student.username,
+            field: student.field || "SAY",
+            examName: ex.name || "Deneme",
+            dateLabel: ex.dateLabel || "",
+            hasFields: Boolean(ex.fields),
+            details,
+            tytNet,
+            tytScore,
+            isMe: activeUsername === student.username
+          };
+        }
+      });
+      if (best) entries.push(best);
+    });
+
+    entries.sort((a, b) => b.tytNet - a.tytNet || b.tytScore - a.tytScore || a.username.localeCompare(b.username, "tr"));
+    if (el.lbTytCountBadge) {
+      el.lbTytCountBadge.textContent = entries.length ? `${entries.length} Öğrenci • 120 Soru` : "120 Soru";
+    }
+
+    if (!entries.length) {
+      return `<div class="lb-empty">Henüz kaydedilmiş TYT deneme neti bulunmuyor. <strong>TYT &amp; AYT Puan Hesaplama</strong> bölümünden doğru/yanlışlarını girip <strong>Netleri Hesabıma Kaydet</strong> düğmesine basarak sıralamaya katılabilirsin.</div>`;
+    }
+
+    const renderBranchCell = (hasFields, info) => {
+      if (!hasFields || !info.attempted) {
+        return `<td class="is-center"><span class="lb-branch-dy">—</span></td>`;
+      }
+      return `
+        <td class="is-center">
+          <span class="lb-branch-val">${formatTrNumber(info.net, 2)}</span>
+          <span class="lb-branch-dy">${formatTrNumber(info.d, info.d % 1 ? 2 : 0)}D • ${formatTrNumber(info.y, 0)}Y</span>
+        </td>`;
+    };
+
+    const rowsHtml = entries
+      .map((item, idx) => `
+        <tr class="${item.isMe ? "is-me" : ""}">
+          <td class="is-center">${renderRankBadge(idx + 1)}</td>
+          <td>
+            <div class="lb-nick-cell">
+              <span class="lb-nick-row">
+                <span class="lb-nick">@${escapeHtml(item.username)}</span>
+                <span class="${getScoreTypeClass(item.field)}">${escapeHtml(item.field)}</span>
+                ${item.isMe ? `<span class="lb-me-tag">Sen</span>` : ""}
+              </span>
+              <span class="lb-submeta">${escapeHtml(item.examName)}${item.dateLabel ? ` • ${escapeHtml(item.dateLabel)}` : ""}</span>
+            </div>
+          </td>
+          ${renderBranchCell(item.hasFields, item.details.tr)}
+          ${renderBranchCell(item.hasFields, item.details.sos)}
+          ${renderBranchCell(item.hasFields, item.details.mat)}
+          ${renderBranchCell(item.hasFields, item.details.fen)}
+          <td class="is-num">
+            <span class="lb-total-val">${formatTrNumber(item.tytNet, 2)} Net</span>
+            <span class="lb-total-sub">${item.tytScore > 0 ? `TYT Puan: ${formatTrNumber(item.tytScore, 2)}` : "120 soru"}</span>
+          </td>
+        </tr>`)
+      .join("");
+
+    return `
+      <table class="lb-table lb-tyt-table">
+        <thead>
+          <tr>
+            <th class="is-center">Sıra</th>
+            <th>Öğrenci &amp; Deneme</th>
+            <th class="is-center">Türkçe (40)</th>
+            <th class="is-center">Sosyal (20)</th>
+            <th class="is-center">Matematik (40)</th>
+            <th class="is-center">Fen (20)</th>
+            <th class="is-num">Toplam TYT</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>`;
+  }
+
+  function renderAytNetLeaderboard(students, aytFieldFilter, activeUsername) {
+    const entries = [];
+    students.forEach((student) => {
+      const studentField = student.field || "SAY";
+      if (aytFieldFilter !== "ALL" && studentField !== aytFieldFilter) return;
+
+      const exams = Array.isArray(student.exams) ? student.exams : [];
+      let best = null;
+      exams.forEach((ex) => {
+        if (!ex) return;
+        const aytNet = Number(ex.aytNet) || 0;
+        const branchChips = [];
+        AYT_DETAIL_TESTS.forEach((t) => {
+          const parsed = parseTestPair(ex.fields, t.key);
+          if (parsed.attempted && (parsed.d > 0 || parsed.y > 0)) {
+            branchChips.push({
+              short: t.short,
+              net: parsed.net,
+              d: parsed.d,
+              y: parsed.y
+            });
+          }
+        });
+        if (aytNet <= 0 && !branchChips.length) return;
+
+        const fieldScoreKey = studentField === "EA" ? "ea" : studentField === "SÖZ" ? "soz" : "say";
+        const bestScore =
+          ex.scores && Number.isFinite(Number(ex.scores[fieldScoreKey]))
+            ? Number(ex.scores[fieldScoreKey])
+            : ex.scores && Number.isFinite(Number(ex.scores.say || ex.scores.ea || ex.scores.soz))
+              ? Number(ex.scores.say || ex.scores.ea || ex.scores.soz)
+              : 0;
+
+        if (!best || aytNet > best.aytNet || (aytNet === best.aytNet && bestScore > best.bestScore)) {
+          best = {
+            username: student.username,
+            field: studentField,
+            examName: ex.name || "Deneme",
+            dateLabel: ex.dateLabel || "",
+            branchChips,
+            aytNet,
+            bestScore,
+            scoreLabel: studentField === "DİL" ? "AYT" : studentField,
+            isMe: activeUsername === student.username
+          };
+        }
+      });
+      if (best) entries.push(best);
+    });
+
+    entries.sort((a, b) => b.aytNet - a.aytNet || b.bestScore - a.bestScore || a.username.localeCompare(b.username, "tr"));
+
+    if (!entries.length) {
+      const filterHint = aytFieldFilter !== "ALL" ? ` (${aytFieldFilter} alanında)` : "";
+      return `<div class="lb-empty">Henüz${filterHint} kaydedilmiş AYT deneme neti bulunmuyor. <strong>TYT &amp; AYT Puan Hesaplama</strong> bölümünden AYT testlerini doldurup hesabına kaydettiğinde detaylı branş netlerin burada listelenir.</div>`;
+    }
+
+    const rowsHtml = entries
+      .map((item, idx) => {
+        const chipsHtml = item.branchChips.length
+          ? `<div class="lb-ayt-chips">${item.branchChips
+              .map(
+                (c) =>
+                  `<span class="lb-ayt-chip">${escapeHtml(c.short)}: <strong>${formatTrNumber(c.net, 2)}</strong> <small>(${formatTrNumber(c.d, c.d % 1 ? 2 : 0)}D ${formatTrNumber(c.y, 0)}Y)</small></span>`
+              )
+              .join("")}</div>`
+          : `<span class="lb-submeta">Branş detayı girilmedi</span>`;
+
+        return `
+        <tr class="${item.isMe ? "is-me" : ""}">
+          <td class="is-center">${renderRankBadge(idx + 1)}</td>
+          <td>
+            <div class="lb-nick-cell">
+              <span class="lb-nick-row">
+                <span class="lb-nick">@${escapeHtml(item.username)}</span>
+                <span class="${getScoreTypeClass(item.field)}">${escapeHtml(item.field)}</span>
+                ${item.isMe ? `<span class="lb-me-tag">Sen</span>` : ""}
+              </span>
+              <span class="lb-submeta">${escapeHtml(item.examName)}${item.dateLabel ? ` • ${escapeHtml(item.dateLabel)}` : ""}</span>
+            </div>
+          </td>
+          <td>${chipsHtml}</td>
+          <td class="is-num">
+            <span class="lb-total-val">${formatTrNumber(item.aytNet, 2)} Net</span>
+            <span class="lb-total-sub">${item.bestScore > 0 ? `${escapeHtml(item.scoreLabel)} Puan: ${formatTrNumber(item.bestScore, 2)}` : "AYT Toplam"}</span>
+          </td>
+        </tr>`;
+      })
+      .join("");
+
+    return `
+      <table class="lb-table lb-ayt-table">
+        <thead>
+          <tr>
+            <th class="is-center">Sıra</th>
+            <th>Öğrenci &amp; Alan</th>
+            <th>Detaylı AYT Branş Netleri (D / Y)</th>
+            <th class="is-num">Toplam AYT</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>`;
+  }
+
+  function renderLeaderboards() {
+    if (!el.lbYesterdayTable || !el.lbAlltimeTable || !el.lbTytNetTable || !el.lbAytNetTable) return;
+
+    const users = loadUsers();
+    const students = Object.values(users).filter((u) => u && u.role !== "admin");
+    const activeUser = getActiveUser();
+    const activeUsername = activeUser && activeUser.role !== "admin" ? activeUser.username : "";
+
+    const todayKey = getLocalDayKey();
+    const yesterdayKey = getYesterdayDayKey();
+    el.lbYesterdayDate.textContent = formatDayKeyTurkish(yesterdayKey);
+
+    if (el.qlogDate && !el.qlogDate.value) {
+      el.qlogDate.value = todayKey;
+    }
+    if (el.qlogDate) {
+      el.qlogDate.max = todayKey;
+    }
+    syncQlogQuickDateChips();
+
+    if (!activeUser) {
+      el.qlogUserPill.textContent = "Giriş Gerekli";
+      el.qlogUserPill.className = "module-pill pill-sm";
+      el.qlogGuestCta.hidden = false;
+      el.qlogAdminNote.hidden = true;
+      el.qlogStudentArea.hidden = true;
+    } else if (activeUser.role === "admin") {
+      el.qlogUserPill.textContent = `🛡️ @${activeUser.username}`;
+      el.qlogUserPill.className = "module-pill pill-sm pill-amber";
+      el.qlogGuestCta.hidden = true;
+      el.qlogAdminNote.hidden = false;
+      el.qlogStudentArea.hidden = true;
+    } else {
+      el.qlogUserPill.textContent = `@${activeUser.username} • ${activeUser.field || "SAY"}`;
+      el.qlogUserPill.className = "module-pill pill-sm pill-amber";
+      el.qlogGuestCta.hidden = true;
+      el.qlogAdminNote.hidden = true;
+      el.qlogStudentArea.hidden = false;
+
+      if (el.qlogArea && !el.qlogArea.dataset.userTouched) {
+        el.qlogArea.value = activeUser.field || "SAY";
+      }
+
+      const myLogs = Array.isArray(activeUser.questionLogs) ? activeUser.questionLogs : [];
+      const myToday = myLogs
+        .filter((q) => q && q.dateKey === todayKey)
+        .reduce((s, q) => s + (Number(q.count) || 0), 0);
+      const myYesterday = myLogs
+        .filter((q) => q && q.dateKey === yesterdayKey)
+        .reduce((s, q) => s + (Number(q.count) || 0), 0);
+      const myAll = myLogs.reduce((s, q) => s + (Number(q.count) || 0), 0);
+
+      el.qlogTodaySummary.textContent =
+        `Bugün: ${myToday.toLocaleString("tr-TR")} • Dün: ${myYesterday.toLocaleString("tr-TR")} • Toplam: ${myAll.toLocaleString("tr-TR")} soru`;
+
+      if (myLogs.length > 0) {
+        el.qlogMyRecent.hidden = false;
+        el.qlogMyRecent.innerHTML = `
+          <span class="qlog-recent-title">Son Soru Kayıtlarım:</span>
+          <div class="qlog-recent-list">
+            ${myLogs
+              .slice(0, 6)
+              .map(
+                (q) => `
+                <span class="qlog-recent-item">
+                  <span>${escapeHtml(q.dateKey === todayKey ? "Bugün" : q.dateKey === yesterdayKey ? "Dün" : formatDayKeyTurkish(q.dateKey))}</span>
+                  <span>• ${escapeHtml(q.area)}${q.subject ? ` (${escapeHtml(q.subject)})` : ""}:</span>
+                  <strong>${(Number(q.count) || 0).toLocaleString("tr-TR")}</strong>
+                  <button type="button" class="qlog-del-btn" data-del-qlog="${escapeHtml(q.id)}" title="Kaydı sil">✕</button>
+                </span>`
+              )
+              .join("")}
+          </div>`;
+      } else {
+        el.qlogMyRecent.hidden = true;
+        el.qlogMyRecent.innerHTML = "";
+      }
+    }
+
+    const qArea = state.lbQuestionArea || "ALL";
+    const yesterdayEntries = buildQuestionRankingRows(
+      students,
+      (q) => q.dateKey === yesterdayKey,
+      qArea,
+      activeUsername
+    );
+    const allTimeEntries = buildQuestionRankingRows(
+      students,
+      () => true,
+      qArea,
+      activeUsername
+    );
+    const todayEntries = buildQuestionRankingRows(
+      students,
+      (q) => q.dateKey === todayKey,
+      qArea,
+      activeUsername
+    );
+    const todayTotalAll = todayEntries.reduce((s, e) => s + e.totalQuestions, 0);
+
+    const yesterdayEmptyMsg =
+      todayTotalAll > 0
+        ? `Dün (${escapeHtml(formatDayKeyTurkish(yesterdayKey))}) için soru kaydı girilmedi. Bugün çözülen <strong>${todayTotalAll.toLocaleString("tr-TR")} soru</strong> <em>Tüm Zamanlar</em> tablosuna eklendi; dünkü soru sayını girmek istersen yukarıdaki formdan <strong>Dün</strong> düğmesini seçip kaydedebilirsin.`
+        : `Dün (${escapeHtml(formatDayKeyTurkish(yesterdayKey))}) için henüz soru çözüm kaydı bulunmuyor. Yukarıdan tarih olarak <strong>Dün</strong> seçip soru sayını kaydederek ilk sıraya yerleşebilirsin!`;
+
+    const allTimeEmptyMsg =
+      qArea !== "ALL"
+        ? `<strong>${escapeHtml(qArea)}</strong> alanında henüz soru çözüm kaydı girilmedi.`
+        : `Henüz soru çözüm kaydı girilmedi. Üye girişi yapıp çözdüğün soru sayısını alanıyla birlikte kaydettiğinde liderlik tablosu burada oluşur.`;
+
+    el.lbYesterdayTable.innerHTML = renderQuestionTableHtml(yesterdayEntries, yesterdayEmptyMsg, "yesterday");
+    el.lbAlltimeTable.innerHTML = renderQuestionTableHtml(allTimeEntries, allTimeEmptyMsg, "alltime");
+
+    const grandSolved = allTimeEntries.reduce((s, e) => s + e.totalQuestions, 0);
+    el.lbAlltimeBadge.textContent = allTimeEntries.length
+      ? `${allTimeEntries.length} Öğrenci • ${grandSolved.toLocaleString("tr-TR")} Soru`
+      : "Genel Klasman";
+
+    el.lbTytNetTable.innerHTML = renderTytNetLeaderboard(students, activeUsername);
+    el.lbAytNetTable.innerHTML = renderAytNetLeaderboard(students, state.lbAytField || "ALL", activeUsername);
+
+    const previewParts = [];
+    if (yesterdayEntries.length) {
+      previewParts.push(`Dün #1: @${yesterdayEntries[0].username} (${yesterdayEntries[0].totalQuestions.toLocaleString("tr-TR")} soru)`);
+    }
+    if (allTimeEntries.length) {
+      previewParts.push(`Tüm Zamanlar #1: @${allTimeEntries[0].username} (${allTimeEntries[0].totalQuestions.toLocaleString("tr-TR")} soru)`);
+    }
+    if (el.previewLiderlik) {
+      el.previewLiderlik.textContent = previewParts.length
+        ? `${previewParts.join(" • ")} • TYT & AYT Detaylı Netler`
+        : "Dün & Tüm Zamanlar Soru Liderleri • TYT & AYT Detaylı Net Sıralaması";
+    }
+    if (el.pillLiderlik) {
+      const activeCount = new Set([
+        ...allTimeEntries.map((e) => e.username),
+        ...students.filter((s) => Array.isArray(s.exams) && s.exams.length > 0).map((s) => s.username)
+      ]).size;
+      el.pillLiderlik.textContent = activeCount > 0 ? `${activeCount} Lider Adayı 🏆` : "Liderlik 🏆";
+    }
   }
 
   /* 3. TYT & AYT & YDT Puan Hesaplama */
@@ -1597,10 +2280,46 @@
     el.registerForm.addEventListener("submit", handleRegister);
     el.loginForm.addEventListener("submit", handleLogin);
     el.logoutBtn.addEventListener("click", handleLogout);
+    el.jumpToQlogBtn?.addEventListener("click", () => setModuleOpen("liderlik-kart", true, true));
     el.jumpToCalcBtn.addEventListener("click", () => setModuleOpen("puan-hesaplama-kart", true, true));
     el.exportBackupBtn.addEventListener("click", exportUserBackup);
     el.importBackupInput.addEventListener("change", importUserBackup);
     el.adminExportAllBtn.addEventListener("click", exportAllStudentsBackup);
+    el.adminImportInput?.addEventListener("change", importAdminStudentsBackup);
+
+    // Liderlik Tablosu & Soru Çözümü Kayıt Olayları
+    el.qlogLoginJumpBtn?.addEventListener("click", () => setModuleOpen("uyelik-kart", true, true));
+    el.lbJumpCalcBtn?.addEventListener("click", () => setModuleOpen("puan-hesaplama-kart", true, true));
+    el.qlogForm?.addEventListener("submit", handleAddQuestionLog);
+    el.qlogDate?.addEventListener("change", syncQlogQuickDateChips);
+    el.qlogArea?.addEventListener("change", () => {
+      el.qlogArea.dataset.userTouched = "1";
+    });
+    document.querySelectorAll("[data-qlog-day]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (!el.qlogDate) return;
+        el.qlogDate.value = btn.dataset.qlogDay === "yesterday" ? getYesterdayDayKey() : getLocalDayKey();
+        syncQlogQuickDateChips();
+      });
+    });
+    el.qlogMyRecent?.addEventListener("click", (event) => {
+      const delBtn = event.target.closest("[data-del-qlog]");
+      if (delBtn) deleteQuestionLog(delBtn.dataset.delQlog);
+    });
+    el.lbQAreaFilter?.addEventListener("click", (event) => {
+      const btn = event.target.closest("[data-lb-q-area]");
+      if (!btn) return;
+      state.lbQuestionArea = btn.dataset.lbQArea;
+      el.lbQAreaFilter.querySelectorAll(".score-filter-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      renderLeaderboards();
+    });
+    el.lbAytFieldFilter?.addEventListener("click", (event) => {
+      const btn = event.target.closest("[data-lb-ayt-field]");
+      if (!btn) return;
+      state.lbAytField = btn.dataset.lbAytField;
+      el.lbAytFieldFilter.querySelectorAll(".score-filter-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      renderLeaderboards();
+    });
 
     el.adminStudentsList.addEventListener("click", (event) => {
       const toggleBtn = event.target.closest("[data-admin-toggle]");
@@ -1620,6 +2339,7 @@
           if (adminOpenStudent === uname) adminOpenStudent = null;
           showAuthNotice(`@${uname} üyesi ve kayıtları silindi.`);
           renderAdminDashboard();
+          renderLeaderboards();
         }
       }
     });
